@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wasl Chat</title><link rel="stylesheet" href="demo.css">
+<style>
+:root{--ac:#059669;--bg:#eef4f2}
+.shell{display:grid;grid-template-columns:280px 1fr;height:100vh;max-height:100vh}
+.list{border-inline-end:1px solid var(--line);background:#fff;display:flex;flex-direction:column;min-height:0}
+.list .srch{padding:10px;border-bottom:1px solid var(--line)}
+.ct{display:flex;gap:10px;align-items:center;padding:11px 12px;cursor:pointer;border-bottom:1px solid #f3f1ef}
+.ct:hover{background:#f7faf9}.ct.on{background:#e7f6f1}
+.ct .nm{flex:1;min-width:0}.ct .nm b{display:block;font-size:13.5px}.ct .nm span{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct .tm{font-size:10.5px;color:var(--mut)}.unr{background:var(--ac);color:#fff;border-radius:99px;font-size:10px;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;font-weight:700}
+.conv{display:flex;flex-direction:column;min-height:0;background:#f7faf9}
+.cv-h{background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:74%;padding:9px 13px;border-radius:16px;font-size:13.5px;line-height:1.6;box-shadow:0 1px 2px rgba(0,0,0,.06);animation:pop2 .18s}
+@keyframes pop2{from{transform:translateY(6px);opacity:0}}
+.m.me{align-self:flex-end;background:#d3f2e5;border-end-end-radius:4px}
+.m.them{align-self:flex-start;background:#fff;border-end-start-radius:4px}
+.m .tm{display:block;font-size:10px;color:var(--mut);margin-top:3px;text-align:end}
+.day{align-self:center;font-size:10.5px;color:var(--mut);background:#e3ecea;border-radius:99px;padding:3px 12px}
+.typ{align-self:flex-start;background:#fff;border-radius:16px;padding:10px 16px;display:flex;gap:4px}
+.typ i{width:7px;height:7px;border-radius:50%;background:#9aa5a1;animation:bl 1s infinite}
+.typ i:nth-child(2){animation-delay:.15s}.typ i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{transform:translateY(-4px);opacity:.5}}
+.cv-i{background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px}
+.cv-i input{border-radius:99px}
+.cv-i .btn{border-radius:50%;width:46px;height:46px;padding:0}
+.bk{display:none}
+@media(max-width:680px){.shell{grid-template-columns:1fr}.conv{display:none}.shell.chatting .list{display:none}.shell.chatting .conv{display:flex}.bk{display:inline-flex}}
+</style></head><body><div class="shell" id="shell"><div class="list" id="list"></div><div class="conv" id="conv"></div></div><script src="demo.js"></script><script>
+const TXT={
+ title:{ar:'وصل',en:'Wasl'},search:{ar:'ابحث في المحادثات...',en:'Search chats...'},
+ type:{ar:'اكتب رسالة...',en:'Type a message...'},online:{ar:'متصل الآن',en:'Online'},away:{ar:'غير متصل',en:'Away'},
+ today:{ar:'اليوم',en:'Today'},typing:{ar:'يكتب...',en:'typing...'},
+ note:{ar:'مشروع تدريبي - المحادثات محفوظة في متصفحك فقط والردود تلقائية',en:'Practice project - chats stay in your browser and replies are automatic'}};
+const C=[
+{id:'sara',n:{ar:'سارة أحمد',en:'Sara Ahmed'},c:'#8b5cf6',on:1,seed:[['them',{ar:'أهلًا! شفت التصميم الجديد؟',en:'Hey! Did you see the new design?'}],['me',{ar:'أيوه، شكله تحفة بصراحة',en:'Yes, it looks great honestly'}],['them',{ar:'ممتاز! نكلم العميل بكرة؟',en:'Great! Should we call the client tomorrow?'}]]},
+{id:'dev',n:{ar:'فريق التطوير',en:'Dev Team'},c:'#0ea5e9',on:1,seed:[['them',{ar:'التحديث الجديد اتنشر على الفرع التجريبي',en:'The new update is on the staging branch'}],['me',{ar:'تمام، هراجعه النهارده',en:'Great, I will review it today'}]]},
+{id:'mom',n:{ar:'ماما',en:'Mom'},c:'#ec4899',on:0,seed:[['them',{ar:'كلت؟',en:'Did you eat?'}],['me',{ar:'أيوه يا ماما متقلقيش',en:'Yes mom, don\'t worry'}],['them',{ar:'طمني عليك بقى',en:'Keep me posted then'}]]},
+{id:'karim',n:{ar:'كريم فؤاد',en:'Karim Fouad'},c:'#f59e0b',on:0,seed:[['them',{ar:'الملفات وصلت، شكرًا!',en:'Got the files, thanks!'}]]}];
+const REPLIES=[{ar:'فكرة حلوة، خليني أفكر فيها',en:'Nice idea, let me think about it'},{ar:'تمام، اتفقنا',en:'Okay, agreed'},{ar:'هبص عليها وأرد عليك',en:'I will check and get back to you'},{ar:'ماشي، نشوف بكرة',en:'Sure, let\'s see tomorrow'},{ar:'ممتاز!',en:'Excellent!'}];
+let msgs=S.get('ws_msgs',null);if(!msgs){msgs={};C.forEach(c=>msgs[c.id]=c.seed.map(([w,t],i)=>({w,t,ts:Date.now()-(c.seed.length-i)*3600000})));S.set('ws_msgs',msgs)}
+let unread=S.get('ws_unread',{sara:1}),active=null,q='',typing=false;
+const tm=ts=>new Date(ts).toLocaleTimeString(LANG==='ar'?'ar-EG':'en-US',{hour:'2-digit',minute:'2-digit'});
+function last(c){const m=msgs[c.id];return m[m.length-1]}
+function rList(){$('#list').innerHTML=`<div class="bar"><b>${I('chat')} ${T(TXT.title)}</b></div><div class="srch"><input value="${esc(q)}" placeholder="${T(TXT.search)}" oninput="q=this.value;rList()"></div>
+${C.filter(c=>!q||c.n.ar.includes(q)||c.n.en.toLowerCase().includes(q.toLowerCase())).map(c=>{const l=last(c);return `<div class="ct ${active===c.id?'on':''}" onclick="openC('${c.id}')"><span class="avatar" style="background:${c.c}">${c.n[LANG][0]}</span><div class="nm"><b>${c.n[LANG]}</b><span>${l?(l.w==='me'?'✓ ':'')+esc(l.t[LANG]):''}</span></div><div style="text-align:end"><div class="tm">${l?tm(l.ts):''}</div>${unread[c.id]?`<span class="unr">${unread[c.id]}</span>`:''}</div></div>`}).join('')}
+<div class="note" style="margin-top:auto">${T(TXT.note)}</div>`}
+function rConv(){const c=C.find(x=>x.id===active);if(!c)return;
+$('#conv').innerHTML=`<div class="cv-h"><button class="btn ghost sm bk" onclick="active=null;$('#shell').classList.remove('chatting');rList()">${I('back')}</button><span class="avatar" style="background:${c.c}">${c.n[LANG][0]}</span><div><b style="font-size:14px">${c.n[LANG]}</b><div style="font-size:11px;color:${c.on?'var(--ok)':'var(--mut)'}">${typing?T(TXT.typing):(c.on?T(TXT.online):T(TXT.away))}</div></div></div>
+<div class="msgs" id="msgs"><span class="day">${T(TXT.today)}</span>${msgs[c.id].map(m=>`<div class="m ${m.w}">${esc(m.t[LANG])}<span class="tm">${tm(m.ts)}</span></div>`).join('')}${typing?`<div class="typ"><i></i><i></i><i></i></div>`:''}</div>
+<div class="cv-i"><input id="mi" placeholder="${T(TXT.type)}" autocomplete="off"><button class="btn" onclick="send()">${I('send')}</button></div>`;
+const mi=$('#mi');mi.focus();mi.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+const mg=$('#msgs');mg.scrollTop=mg.scrollHeight}
+function openC(id){active=id;unread[id]=0;S.set('ws_unread',unread);$('#shell').classList.add('chatting');rList();rConv()}
+function send(){const v=$('#mi').value.trim();if(!v)return;const c=C.find(x=>x.id===active);
+msgs[active].push({w:'me',t:{ar:v,en:v},ts:Date.now()});S.set('ws_msgs',msgs);rList();rConv();
+typing=true;setTimeout(()=>{rConv()},400);
+setTimeout(()=>{typing=false;const rp=REPLIES[Math.floor(Math.random()*REPLIES.length)];
+msgs[active].push({w:'them',t:rp,ts:Date.now()});S.set('ws_msgs',msgs);rList();rConv()},1600+Math.random()*1200)}
+if(window.innerWidth>680)openC(C[0].id);else rList();
+</script></body></html>

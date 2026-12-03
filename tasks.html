@@ -1,0 +1,84 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlowBoard</title><link rel="stylesheet" href="demo.css">
+<style>
+:root{--ac:#0d9488;--bg:#f0f7f6}
+.board{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;align-items:start;overflow-x:auto;padding-bottom:10px}
+@media(max-width:900px){.board{grid-template-columns:repeat(4,240px)}}
+.col{background:#e3edec;border-radius:14px;padding:10px;min-height:120px;transition:outline .15s;outline:2px dashed transparent}
+.col.over{outline-color:var(--ac)}
+.col-h{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 10px;font-weight:700;font-size:13px}
+.col-h .cnt{background:#fff;border-radius:99px;padding:1px 9px;font-size:11px;color:var(--mut)}
+.tcard{background:#fff;border-radius:11px;padding:11px 12px;margin-bottom:9px;box-shadow:var(--shadow);cursor:grab;font-size:13px}
+.tcard:active{cursor:grabbing}.tcard.drag{opacity:.4}
+.tcard h5{margin:0 0 7px;font-size:13.5px;line-height:1.5}
+.tcard .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--mut)}
+.lbl{width:34px;height:5px;border-radius:99px;display:inline-block}
+.pri{font-size:10px;font-weight:700;border-radius:99px;padding:2px 8px}
+.pri.h{background:#fbe0e3;color:var(--bad)}.pri.m{background:#fdf0d5;color:#b07817}.pri.l{background:#dcf5e9;color:var(--ok)}
+.due{display:inline-flex;align-items:center;gap:4px}.due.late{color:var(--bad);font-weight:700}
+.addc{width:100%;background:none;border:1.5px dashed #bcd8d4;border-radius:10px;padding:9px;color:var(--ac);font-weight:600;font-size:12.5px}
+.addc:hover{background:#fff}
+.topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.prog{flex:1;min-width:160px;height:8px;background:#dceae8;border-radius:99px;overflow:hidden}
+.prog span{display:block;height:100%;background:var(--ac);transition:width .3s}
+</style></head><body><div id="app"></div><script src="demo.js"></script><script>
+const TXT={
+ title:{ar:'فلو بورد',en:'FlowBoard'},sub:{ar:'إدارة مهام بنظام كانبان',en:'Kanban task manager'},
+ search:{ar:'ابحث في المهام...',en:'Search tasks...'},done:{ar:'منجز',en:'done'},add:{ar:'+ مهمة',en:'+ Task'},
+ cols:{ar:['أفكار','للتنفيذ','قيد العمل','منجز'],en:['Backlog','To do','In progress','Done']},
+ cTitle:{ar:'عنوان المهمة',en:'Task title'},cDesc:{ar:'وصف مختصر (اختياري)',en:'Short description (optional)'},
+ cLbl:{ar:'التصنيف',en:'Label'},cPri:{ar:'الأولوية',en:'Priority'},cDue:{ar:'تاريخ التسليم',en:'Due date'},
+ save:{ar:'حفظ',en:'Save'},del:{ar:'حذف',en:'Delete'},cancel:{ar:'إلغاء',en:'Cancel'},edit:{ar:'تعديل المهمة',en:'Edit task'},new:{ar:'مهمة جديدة',en:'New task'},
+ pris:{ar:['منخفضة','متوسطة','عالية'],en:['Low','Medium','High']},
+ lbls:{ar:['تصميم','تطوير','محتوى','تسويق'],en:['Design','Dev','Content','Marketing']},
+ late:{ar:'متأخر',en:'Overdue'},hint:{ar:'اسحب البطاقات بين الأعمدة',en:'Drag cards between columns'},
+ note:{ar:'مشروع تدريبي - المهام محفوظة في متصفحك فقط',en:'Practice project - tasks stay in your browser'},
+ eTitle:{ar:'اكتب عنوان المهمة',en:'Title is required'}};
+const LBLC=['#8b5cf6','#0ea5e9','#f59e0b','#ec4899'];
+const seed=[{id:1,t:{ar:'تصميم شعار المشروع',en:'Design the project logo'},d:{ar:'3 مقترحات بألوان الهوية',en:'3 concepts in brand colors'},l:0,p:2,due:'2026-12-08',c:0},
+{id:2,t:{ar:'كتابة نص الصفحة الرئيسية',en:'Write landing page copy'},d:{ar:'',en:''},l:2,p:1,due:'2026-12-06',c:0},
+{id:3,t:{ar:'بناء صفحة المنتجات',en:'Build the products page'},d:{ar:'عرض الشبكة والفلاتر',en:'Grid and filters'},l:1,p:2,due:'2026-12-10',c:1},
+{id:4,t:{ar:'ربط بوابة الدفع التجريبية',en:'Connect test payment gateway'},d:{ar:'وضع Sandbox فقط',en:'Sandbox mode only'},l:1,p:1,due:'2026-12-15',c:1},
+{id:5,t:{ar:'اختبار الموقع على الموبايل',en:'Test the site on mobile'},d:{ar:'',en:''},l:1,p:2,due:'2026-12-05',c:2},
+{id:6,t:{ar:'حملة إطلاق على السوشيال',en:'Social launch campaign'},d:{ar:'تجهيز 5 منشورات',en:'Prepare 5 posts'},l:3,p:0,due:'2026-12-20',c:0},
+{id:7,t:{ar:'مراجعة ألوان الواجهة',en:'Review UI colors'},d:{ar:'',en:''},l:0,p:0,due:'2026-11-28',c:3}];
+let tasks=S.get('fb_tasks',null);if(!tasks){tasks=seed;S.set('fb_tasks',tasks)}
+let q='',editId=null,editCol=0,err='',dragId=null;
+const cols=TXT.cols[LANG];
+const donePct=()=>{const a=tasks.filter(t=>t.c===3).length;return tasks.length?Math.round(a/tasks.length*100):0};
+const late=t=>t.due&&t.due<todayStr()&&t.c!==3;
+function save(){S.set('fb_tasks',tasks)}
+function r(){const list=tasks.filter(t=>!q||t.t.ar.includes(q)||t.t.en.toLowerCase().includes(q.toLowerCase()));
+$('#app').innerHTML=`<div class="bar"><b>${I('grid')} ${T(TXT.title)}</b><span class="pill" style="cursor:default">${donePct()}% ${T(TXT.done)}</span></div><div class="wrap">
+<div class="topbar"><div class="srch" style="flex:1;min-width:140px;position:relative"><span style="position:absolute;top:10px;inset-inline-start:10px;color:var(--mut)">${I('search')}</span><input style="padding-inline-start:36px" value="${esc(q)}" placeholder="${T(TXT.search)}" oninput="q=this.value;r()"></div>
+<div class="prog"><span style="width:${donePct()}%"></span></div><span class="muted" style="font-size:12px">${T(TXT.hint)}</span></div>
+<div class="board">${[0,1,2,3].map(c=>`<div class="col" data-c="${c}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="drop(event,${c})">
+<div class="col-h"><span>${cols[c]}</span><span class="cnt">${list.filter(t=>t.c===c).length}</span></div>
+${list.filter(t=>t.c===c).map(t=>`<div class="tcard" draggable="true" ondragstart="dragId=${t.id};this.classList.add('drag')" ondragend="this.classList.remove('drag')" onclick="openEdit(${t.id},${c})">
+<span class="lbl" style="background:${LBLC[t.l]}"></span><h5>${esc(t.t[LANG])}</h5>
+<div class="meta"><span class="pri ${'l m h'.split(' ')[t.p]}">${TXT.pris[LANG][t.p]}</span>${t.due?`<span class="due ${late(t)?'late':''}">${I('clock','width:12px;height:12px')} <bdi>${t.due}</bdi>${late(t)?' · '+T(TXT.late):''}</span>`:''}</div></div>`).join('')}
+<button class="addc" onclick="openNew(${c})">${T(TXT.add)}</button></div>`).join('')}</div></div>
+${editId!==null?editH():''}<div class="note">${T(TXT.note)}</div>`}
+function editH(){const t=editId==='new'?{t:{ar:'',en:''},d:{ar:'',en:''},l:1,p:1,due:'',c:editCol}:tasks.find(x=>x.id===editId);
+return `<div class="overlay" onclick="editId=null;r()"></div><div class="modal"><div class="modal-in" style="padding:20px">
+<h3 style="margin-top:0">${editId==='new'?T(TXT.new):T(TXT.edit)}</h3>
+<div class="field"><label>${T(TXT.cTitle)}</label><input id="e-t" value="${esc(t.t[LANG])}"><div class="err">${err}</div></div>
+<div class="field"><label>${T(TXT.cDesc)}</label><textarea id="e-d">${esc(t.d[LANG])}</textarea></div>
+<div class="row" style="flex-wrap:wrap"><div class="field" style="flex:1;min-width:130px"><label>${T(TXT.cLbl)}</label><select id="e-l">${TXT.lbls[LANG].map((l,i)=>`<option value="${i}" ${t.l===i?'selected':''}>${l}</option>`).join('')}</select></div>
+<div class="field" style="flex:1;min-width:130px"><label>${T(TXT.cPri)}</label><select id="e-p">${TXT.pris[LANG].map((p,i)=>`<option value="${i}" ${t.p===i?'selected':''}>${p}</option>`).join('')}</select></div>
+<div class="field" style="flex:1;min-width:130px"><label>${T(TXT.cDue)}</label><input id="e-du" type="date" value="${t.due}" dir="ltr"></div></div>
+<div class="row mt"><button class="btn" style="flex:1" onclick="saveEdit()">${T(TXT.save)}</button>
+${editId!=='new'?`<button class="btn red" onclick="delTask()">${T(TXT.del)}</button>`:''}
+<button class="btn ghost" onclick="editId=null;r()">${T(TXT.cancel)}</button></div></div></div>`}
+function openNew(c){editId='new';editCol=c;err='';r();$('#e-t').focus()}
+function openEdit(id,c){editId=id;editCol=c;err='';r()}
+function saveEdit(){const tv=$('#e-t').value.trim();if(!tv){err=T(TXT.eTitle);r();$('#e-t').focus();return}
+const o={ar:tv,en:tv},od={ar:$('#e-d').value,en:$('#e-d').value},l=+$('#e-l').value,p=+$('#e-p').value,due=$('#e-du').value;
+if(editId==='new')tasks.push({id:Date.now(),t:o,d:od,l,p,due,c:editCol});
+else{const t=tasks.find(x=>x.id===editId);t.t[LANG]=tv;t.t[LANG==='ar'?'en':'ar']=t.t[LANG==='ar'?'en':'ar']||tv;t.d[LANG]=$('#e-d').value;t.l=l;t.p=p;t.due=due}
+save();editId=null;err='';r()}
+function delTask(){tasks=tasks.filter(t=>t.id!==editId);save();editId=null;r()}
+function drop(e,c){e.preventDefault();document.querySelectorAll('.col').forEach(x=>x.classList.remove('over'));
+const t=tasks.find(x=>x.id===dragId);if(t&&t.c!==c){t.c=c;save();r()}}
+r();
+</script></body></html>

@@ -1,0 +1,113 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Store</title><link rel="stylesheet" href="demo.css">
+<style>
+:root{--ac:#4f46e5;--ac2:#3730a3;--bg:#f4f5fb}
+.p{position:relative;cursor:pointer;transition:transform .18s,box-shadow .18s;padding:12px}
+.p:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(60,60,130,.14)}
+.p .ph{height:96px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:9px;color:rgba(255,255,255,.9)}
+.p .ph svg{width:44px;height:44px}
+.p h4{margin:0 0 2px;font-size:13px}
+.p .cat{font-size:11px;color:var(--mut)}
+.p .price{color:var(--ac);font-weight:700;margin-top:4px;display:flex;justify-content:space-between;align-items:center}
+.p .price s{color:var(--mut);font-weight:400;font-size:11px}
+.stars{color:#f5a623;font-size:11px;letter-spacing:1px}
+.off{position:absolute;top:20px;inset-inline-start:22px;background:var(--bad);color:#fff;font-size:10px;font-weight:700;border-radius:99px;padding:2px 8px;z-index:2}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .srch{flex:1;min-width:150px;position:relative}
+.toolbar .srch input{padding-inline-start:36px}
+.toolbar .srch svg{position:absolute;top:11px;inset-inline-start:10px;color:var(--mut)}
+.toolbar select{width:auto;min-height:42px}
+.ci{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci .th{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);flex-shrink:0}
+.ci .th svg{width:22px;height:22px}
+.ci .n{flex:1;min-width:0}.ci .n b{display:block;font-size:13px}.ci .n span{font-size:11.5px;color:var(--mut)}
+.drw-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drw-b{flex:1;overflow:auto;padding:6px 16px}
+.drw-f{border-top:1px solid var(--line);padding:14px 16px}
+.pm{display:flex;gap:8px}.pm label{flex:1;display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:11px;cursor:pointer;font-size:13px}
+.pm input{width:auto}.pm label.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 6%,#fff)}
+.qv{display:grid;grid-template-columns:1fr;gap:14px;padding:18px}
+.qv .ph{height:150px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9)}
+.qv .ph svg{width:70px;height:70px}
+.success{padding:44px 20px;text-align:center}
+.success .ring{width:74px;height:74px;border-radius:50%;background:#dcf5e9;color:var(--ok);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+.success .ring svg{width:36px;height:36px}
+</style></head><body><div id="app"></div><script src="demo.js"></script><script>
+const CATS=[{id:'all',n:{ar:'الكل',en:'All'}},{id:'tech',n:{ar:'إلكترونيات',en:'Tech'}},{id:'fashion',n:{ar:'أزياء',en:'Fashion'}},{id:'home',n:{ar:'المنزل',en:'Home'}}];
+const P=[
+{id:1,ic:'head',g:'linear-gradient(135deg,#667eea,#764ba2)',n:{ar:'سماعات لاسلكية برو',en:'Wireless Headphones Pro'},cat:'tech',p:1850,o:2400,r:4.8,d:{ar:'صوت نقي مع عزل ضوضاء وبطارية 30 ساعة.',en:'Crisp sound, noise isolation, 30h battery.'}},
+{id:2,ic:'watch',g:'linear-gradient(135deg,#11998e,#38ef7d)',n:{ar:'ساعة ذكية سبورت',en:'Sport Smartwatch'},cat:'tech',p:2900,o:0,r:4.6,d:{ar:'تتبع نبض ونوم وتمارين، مقاومة للماء.',en:'Heart, sleep and workout tracking, waterproof.'}},
+{id:3,ic:'phone',g:'linear-gradient(135deg,#396afc,#2948ff)',n:{ar:'جراب حماية شفاف',en:'Clear Protective Case'},cat:'tech',p:220,o:0,r:4.2,d:{ar:'حماية من السقوط بحواف مرتفعة.',en:'Drop protection with raised edges.'}},
+{id:4,ic:'laptop',g:'linear-gradient(135deg,#0f2027,#2c5364)',n:{ar:'حامل لابتوب ألومنيوم',en:'Aluminum Laptop Stand'},cat:'tech',p:640,o:0,r:4.7,d:{ar:'زاوية مريحة وتبريد أفضل.',en:'Ergonomic angle and better cooling.'}},
+{id:5,ic:'shirt',g:'linear-gradient(135deg,#f857a6,#ff5858)',n:{ar:'تيشيرت قطن أساسي',en:'Essential Cotton Tee'},cat:'fashion',p:350,o:450,r:4.4,d:{ar:'قطن 100% بقصة مريحة.',en:'100% cotton, relaxed fit.'}},
+{id:6,ic:'shoe',g:'linear-gradient(135deg,#f2994a,#f2c94c)',n:{ar:'حذاء رياضي خفيف',en:'Lightweight Runners'},cat:'fashion',p:1450,o:0,r:4.5,d:{ar:'نعل مرن مثالي للمشي اليومي.',en:'Flexible sole, perfect for daily walks.'}},
+{id:7,ic:'bag',g:'linear-gradient(135deg,#a18cd1,#fbc2eb)',n:{ar:'شنطة ظهر عصرية',en:'Urban Backpack'},cat:'fashion',p:780,o:980,r:4.3,d:{ar:'جيب لابتوب 15 بوصة وجيب سري.',en:'15-inch laptop sleeve and hidden pocket.'}},
+{id:8,ic:'glasses',g:'linear-gradient(135deg,#fddb92,#d1fdff)',n:{ar:'نظارة شمس كلاسيك',en:'Classic Sunglasses'},cat:'fashion',p:520,o:0,r:4.1,d:{ar:'حماية UV400 بإطار خفيف.',en:'UV400 protection, light frame.'}},
+{id:9,ic:'bulb',g:'linear-gradient(135deg,#fbc2eb,#a6c1ee)',n:{ar:'مصباح مكتب LED',en:'LED Desk Lamp'},cat:'home',p:430,o:0,r:4.6,d:{ar:'3 درجات إضاءة وذراع قابلة للتعديل.',en:'3 light levels, adjustable arm.'}},
+{id:10,ic:'plant',g:'linear-gradient(135deg,#84fab0,#8fd3f4)',n:{ar:'نبتة زينة داخلية',en:'Indoor Plant'},cat:'home',p:180,o:0,r:4.0,d:{ar:'سهلة العناية وتنقي الهواء.',en:'Easy care, air purifying.'}},
+{id:11,ic:'coffee',g:'linear-gradient(135deg,#a770ef,#cf8bf3)',n:{ar:'كوب ترمس حراري',en:'Thermal Mug'},cat:'home',p:290,o:360,r:4.5,d:{ar:'يحافظ على الحرارة 8 ساعات.',en:'Keeps drinks hot for 8 hours.'}},
+{id:12,ic:'book',g:'linear-gradient(135deg,#ff9a9e,#fecfef)',n:{ar:'دفتر ملاحظات جلد',en:'Leather Notebook'},cat:'home',p:150,o:0,r:4.2,d:{ar:'192 صفحة ورق سميك.',en:'192 thick pages.'}}];
+const cur=T({ar:'ج.م',en:'EGP'});
+const TXT={
+ title:{ar:'متجر نوفا',en:'Nova Store'},cart:{ar:'السلة',en:'Cart'},add:{ar:'أضف للسلة',en:'Add to cart'},
+ search:{ar:'ابحث عن منتج...',en:'Search products...'},sortP:{ar:'ترتيب: الأكثر رواجًا',en:'Sort: Featured'},
+ sortL:{ar:'السعر: من الأقل',en:'Price: low to high'},sortH:{ar:'السعر: من الأعلى',en:'Price: high to low'},
+ empty:{ar:'لا توجد منتجات مطابقة',en:'No matching products'},emptyCart:{ar:'السلة فارغة... أضف ما يعجبك',en:'Your cart is empty... add something you like'},
+ sub:{ar:'المجموع الفرعي',en:'Subtotal'},disc:{ar:'الخصم',en:'Discount'},ship:{ar:'الشحن',en:'Shipping'},
+ free:{ar:'مجاني',en:'Free'},tot:{ar:'الإجمالي',en:'Total'},promo:{ar:'كود الخصم (جرّب SAVE10)',en:'Promo code (try SAVE10)'},
+ apply:{ar:'تطبيق',en:'Apply'},applied:{ar:'تم تطبيق خصم 10%',en:'10% discount applied'},badCode:{ar:'كود غير صحيح',en:'Invalid code'},
+ checkout:{ar:'إتمام الطلب',en:'Checkout'},keep:{ar:'متابعة التسوق',en:'Keep shopping'},
+ name:{ar:'الاسم بالكامل',en:'Full name'},phone:{ar:'رقم الموبايل',en:'Phone number'},addr:{ar:'العنوان بالتفصيل',en:'Full address'},
+ pay:{ar:'طريقة الدفع',en:'Payment method'},cod:{ar:'الدفع عند الاستلام',en:'Cash on delivery'},card:{ar:'بطاقة بنكية',en:'Bank card'},
+ place:{ar:'تأكيد الطلب',en:'Place order'},
+ eName:{ar:'اكتب الاسم',en:'Name is required'},ePhone:{ar:'اكتب رقم موبايل صحيح',en:'Enter a valid phone number'},eAddr:{ar:'اكتب العنوان',en:'Address is required'},
+ done:{ar:'تم استلام طلبك (تجريبي)',en:'Order placed (demo)'},
+ doneSub:{ar:'رقم الطلب',en:'Order number'},noPay:{ar:'لا يوجد دفع حقيقي ولا بيانات تُرسل لأي مكان.',en:'No real payment and no data sent anywhere.'},
+ rev:{ar:'تقييم',en:'reviews'},qty:{ar:'الكمية',en:'Qty'},details:{ar:'التفاصيل',en:'Details'},
+ note:{ar:'مشروع تدريبي - السلة والطلبات محفوظة في متصفحك فقط',en:'Practice project - cart and orders stay in your browser'}};
+let cart=S.get('nv_cart',{}),view='shop',cat='all',q='',sort='',promo=S.get('nv_promo',''),order=null,errs={},quick=null,qty=1,shipView=false;
+const items=()=>P.filter(x=>cart[x.id]);
+const sub=()=>items().reduce((a,x)=>a+x.p*cart[x.id],0);
+const disc=()=>promo==='SAVE10'?Math.round(sub()*.1):0;
+const ship=()=>sub()-disc()>=2000||sub()===0?0:50;
+const tot=()=>sub()-disc()+ship();
+const count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const stars=r=>'★'.repeat(Math.round(r))+'☆'.repeat(5-Math.round(r));
+function list(){let l=P.filter(x=>(cat==='all'||x.cat===cat)&&(!q||x.n.ar.includes(q)||x.n.en.toLowerCase().includes(q.toLowerCase())));
+ if(sort==='l')l=[...l].sort((a,b)=>a.p-b.p);if(sort==='h')l=[...l].sort((a,b)=>b.p-a.p);return l}
+function r(){let h=`<div class="bar"><b>${I('store')} ${T(TXT.title)}</b><div class="row"><button class="pill" onclick="shipView=true;r()">${I('cart')} ${T(TXT.cart)} · ${count()}</button></div></div><div class="wrap">`;
+if(order){h+=`<div class="card success"><div class="ring">${I('check')}</div><h3 style="margin:0 0 6px">${T(TXT.done)}</h3><p class="muted">${T(TXT.doneSub)}: <bdi>#${order}</bdi></p><p class="muted">${T(TXT.noPay)}</p><button class="btn" onclick="order=null;view='shop';r()">${T(TXT.keep)}</button></div>`}
+else if(view==='checkout'){h+=checkoutH()}
+else{h+=`<div class="toolbar"><div class="srch">${I('search')}<input value="${esc(q)}" placeholder="${T(TXT.search)}" oninput="q=this.value;r()"></div>
+<select onchange="sort=this.value;r()"><option value="">${T(TXT.sortP)}</option><option value="l" ${sort==='l'?'selected':''}>${T(TXT.sortL)}</option><option value="h" ${sort==='h'?'selected':''}>${T(TXT.sortH)}</option></select></div>
+<div class="row mb" style="flex-wrap:wrap">${CATS.map(c=>`<button class="chip ${cat===c.id?'on':''}" onclick="cat='${c.id}';r()">${c.n[LANG]}</button>`).join('')}</div>
+${list().length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">${list().map(x=>`<div class="card p" onclick="quick=${x.id};qty=1;r()">${x.o?`<span class="off">-${Math.round((1-x.p/x.o)*100)}%</span>`:''}<div class="ph" style="background:${x.g}">${I(x.ic)}</div><h4>${x.n[LANG]}</h4><div class="cat">${CATS.find(c=>c.id===x.cat).n[LANG]}</div><div class="stars">${stars(x.r)} <span class="muted">${x.r}</span></div><div class="price"><span>${fmtN(x.p)} ${cur}</span>${x.o?`<s>${fmtN(x.o)}</s>`:''}</div><button class="btn sm" style="width:100%;margin-top:8px" onclick="event.stopPropagation();add(${x.id},1)">${I('cart')} ${T(TXT.add)}</button></div>`).join('')}</div>`:`<div class="card center muted" style="padding:40px">${T(TXT.empty)}</div>`}`}
+h+=`</div>`;
+if(shipView)h+=cartH();
+if(quick!==null){const x=P.find(p=>p.id===quick);h+=`<div class="overlay" onclick="quick=null;r()"></div><div class="modal"><div class="modal-in"><div class="row sp" style="padding:12px 16px 0"><span class="tagp">${CATS.find(c=>c.id===x.cat).n[LANG]}</span><button class="btn ghost sm" onclick="quick=null;r()">${I('x')}</button></div><div class="qv"><div class="ph" style="background:${x.g}">${I(x.ic)}</div><div><h3 style="margin:0 0 4px">${x.n[LANG]}</h3><div class="stars">${stars(x.r)} <span class="muted">${x.r} · ${fmtN(x.id*37+120)} ${T(TXT.rev)}</span></div><p class="muted">${x.d[LANG]}</p><div class="row sp mb"><b style="font-size:20px;color:var(--ac)">${fmtN(x.p)} ${cur}</b>${x.o?`<s class="muted">${fmtN(x.o)} ${cur}</s>`:''}</div><div class="row"><label style="margin:0">${T(TXT.qty)}</label><button class="qty" onclick="qty=Math.max(1,qty-1);r()">−</button><b>${qty}</b><button class="qty" onclick="qty++;r()">+</button></div><button class="btn mt" style="width:100%" onclick="add(${x.id},qty);quick=null">${I('cart')} ${T(TXT.add)} · ${fmtN(x.p*qty)} ${cur}</button></div></div></div></div>`}
+$('#app').innerHTML=h+`<div class="note">${T(TXT.note)}</div>`}
+function cartH(){return `<div class="overlay" onclick="shipView=false;r()"></div><div class="drawer"><div class="drw-h"><b>${I('cart')} ${T(TXT.cart)} (${count()})</b><button class="btn ghost sm" onclick="shipView=false;r()">${I('x')}</button></div><div class="drw-b">${items().length?items().map(x=>`<div class="ci"><div class="th" style="background:${x.g}">${I(x.ic)}</div><div class="n"><b>${x.n[LANG]}</b><span>${fmtN(x.p)} ${cur}</span></div><button class="qty" onclick="ch(${x.id},-1)">−</button><b>${cart[x.id]}</b><button class="qty" onclick="ch(${x.id},1)">+</button><button class="btn ghost sm" style="border:0;color:var(--bad)" onclick="del(${x.id})">${I('trash')}</button></div>`).join(''):`<p class="muted center" style="padding:30px 0">${T(TXT.emptyCart)}</p>`}</div>
+${items().length?`<div class="drw-f"><div class="row mb"><input style="flex:1" placeholder="${T(TXT.promo)}" id="prm" value="${esc(promo)}"><button class="btn alt sm" onclick="applyPromo()">${T(TXT.apply)}</button></div>
+<div class="row sp muted"><span>${T(TXT.sub)}</span><bdi>${fmtN(sub())} ${cur}</bdi></div>
+${disc()?`<div class="row sp" style="color:var(--ok)"><span>${T(TXT.disc)} (SAVE10)</span><bdi>-${fmtN(disc())} ${cur}</bdi></div>`:''}
+<div class="row sp muted"><span>${T(TXT.ship)}</span><bdi>${ship()?fmtN(ship())+' '+cur:T(TXT.free)}</bdi></div>
+<div class="row sp b mt" style="font-size:17px"><span>${T(TXT.tot)}</span><bdi>${fmtN(tot())} ${cur}</bdi></div>
+<button class="btn mt" style="width:100%" onclick="shipView=false;view='checkout';r()">${T(TXT.checkout)} ←</button></div>`:''}</div>`}
+function checkoutH(){return `<div class="card" style="max-width:520px;margin:auto"><h3 style="margin-top:0">${T(TXT.checkout)}</h3>
+<div class="field"><label>${T(TXT.name)}</label><input id="f-name" value="${esc(S.get('nv_name',''))}"><div class="err">${errs.name||''}</div></div>
+<div class="field"><label>${T(TXT.phone)}</label><input id="f-phone" dir="ltr" inputmode="tel" value="${esc(S.get('nv_phone',''))}"><div class="err">${errs.phone||''}</div></div>
+<div class="field"><label>${T(TXT.addr)}</label><textarea id="f-addr">${esc(S.get('nv_addr',''))}</textarea><div class="err">${errs.addr||''}</div></div>
+<div class="field"><label>${T(TXT.pay)}</label><div class="pm"><label class="on"><input type="radio" name="pay" checked> ${T(TXT.cod)}</label><label><input type="radio" name="pay"> ${T(TXT.card)}</label></div></div>
+<div class="card" style="background:var(--bg);box-shadow:none"><div class="row sp b"><span>${T(TXT.tot)} (${count()})</span><bdi>${fmtN(tot())} ${cur}</bdi></div></div>
+<div class="row mt"><button class="btn ghost" onclick="view='shop';r()">${I('back')}</button><button class="btn" style="flex:1" onclick="place()">${T(TXT.place)} · ${fmtN(tot())} ${cur}</button></div></div>`}
+function add(i,n){cart[i]=(cart[i]||0)+n;S.set('nv_cart',cart);r()}
+function ch(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];S.set('nv_cart',cart);r()}
+function del(i){delete cart[i];S.set('nv_cart',cart);r()}
+function applyPromo(){const v=$('#prm').value.trim().toUpperCase();if(v==='SAVE10'){promo=v;S.set('nv_promo',v);alert(T(TXT.applied))}else alert(T(TXT.badCode));r()}
+function place(){const n=$('#f-name').value.trim(),p=$('#f-phone').value.trim(),a=$('#f-addr').value.trim();errs={};
+if(!n)errs.name=T(TXT.eName);if(!/^[0-9+\s-]{8,}$/.test(p))errs.phone=T(TXT.ePhone);if(!a)errs.addr=T(TXT.eAddr);
+S.set('nv_name',n);S.set('nv_phone',p);S.set('nv_addr',a);
+if(Object.keys(errs).length){r();return}
+cart={};S.set('nv_cart',cart);promo='';S.set('nv_promo','');order=Math.floor(100000+Math.random()*900000);errs={};r();window.scrollTo(0,0)}
+r();
+</script></body></html>

@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse Dashboard</title><link rel="stylesheet" href="demo.css">
+<style>
+:root{--ac:#2563eb;--bg:#f1f4f9;--line:#e3e8f0}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#1e3a8a,#2563eb)}
+.login .card{width:100%;max-width:340px;padding:28px}
+.login h1{font-size:22px;margin:0 0 4px;display:flex;align-items:center;gap:8px;color:var(--ac)}
+.hint{font-size:12px;background:#eef2ff;border:1px dashed #a5b4fc;border-radius:8px;padding:8px 10px;color:#4338ca;margin-top:12px}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.layout{display:flex;min-height:100vh}
+.side{width:200px;background:#0f172a;color:#cbd5e1;display:flex;flex-direction:column;padding:16px 10px;flex-shrink:0}
+.side .lg{color:#fff;font-weight:800;font-size:17px;display:flex;gap:8px;align-items:center;padding:6px 10px 18px}
+.side a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:9px;font-size:13.5px;text-decoration:none;margin-bottom:2px}
+.side a.on,.side a:hover{background:#1e293b;color:#fff}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.body{padding:18px;display:flex;flex-direction:column;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#fff;border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.kpi .l{font-size:11.5px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:23px;font-weight:800;margin-top:2px}
+.kpi .d{font-size:11px;font-weight:700}
+.kpi .up{color:var(--ok)}.kpi .dn{color:var(--bad)}
+.charts{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media(max-width:760px){.charts{grid-template-columns:1fr}.side{width:60px}.side a span,.side .lg span{display:none}}
+canvas{width:100%;display:block}
+@media(max-width:560px){.side{position:fixed;z-index:30;inset-block:0;inset-inline-start:0;transform:translateX(-100%);transition:.25s}.side.open{transform:none}[dir=rtl] .side{transform:translateX(100%)}[dir=rtl] .side.open{transform:none}.main{width:100%}}
+</style></head><body><div id="app"></div><script src="demo.js"></script><script>
+const TXT={
+ title:{ar:'لوحة بالس',en:'Pulse Analytics'},sub:{ar:'لوحة تحكم تحليلات - مشروع تدريبي',en:'Analytics dashboard - practice project'},
+ user:{ar:'اسم المستخدم',en:'Username'},pass:{ar:'كلمة المرور',en:'Password'},in:{ar:'تسجيل الدخول',en:'Sign in'},
+ hint:{ar:'للتجربة: demo / demo123',en:'Try: demo / demo123'},wrong:{ar:'بيانات غير صحيحة',en:'Wrong credentials'},
+ over:{ar:'نظرة عامة',en:'Overview'},rep:{ar:'التقارير',en:'Reports'},usr:{ar:'المستخدمون',en:'Users'},set:{ar:'الإعدادات',en:'Settings'},out:{ar:'خروج',en:'Logout'},
+ rev:{ar:'الإيرادات',en:'Revenue'},ord:{ar:'الطلبات',en:'Orders'},vis:{ar:'الزيارات',en:'Visitors'},conv:{ar:'معدل التحويل',en:'Conversion'},
+ week:{ar:'الإيرادات الأسبوعية',en:'Weekly revenue'},src:{ar:'مصادر الزيارات',en:'Traffic sources'},recent:{ar:'أحدث الطلبات',en:'Recent orders'},
+ days:{ar:['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],en:['Sat','Sun','Mon','Tue','Wed','Thu','Fri']},
+ srcs:{ar:['بحث جوجل','سوشيال ميديا','زيارات مباشرة','إحالات'],en:['Google search','Social media','Direct','Referrals']},
+ id:{ar:'الطلب',en:'Order'},cust:{ar:'العميل',en:'Customer'},prod:{ar:'المنتج',en:'Product'},amt:{ar:'المبلغ',en:'Amount'},st:{ar:'الحالة',en:'Status'},
+ done:{ar:'مكتمل',en:'Done'},pend:{ar:'قيد التنفيذ',en:'Pending'},canc:{ar:'ملغي',en:'Cancelled'},
+ stub:{ar:'هذا القسم خارج نطاق المشروع التدريبي',en:'This section is outside the practice project scope'},
+ cur:{ar:'ج.م',en:'EGP'},note:{ar:'مشروع تدريبي - كل الأرقام بيانات وهمية',en:'Practice project - all figures are fake data'},
+ search:{ar:'بحث سريع...',en:'Quick search...'}};
+let authed=S.get('pd_auth',false),sec='over',sortK='amt',sortD=-1,shake=false;
+const K=[{l:'rev',v:'128,400',d:'+18%',up:1,ic:'wallet'},{l:'ord',v:'1,240',d:'+9%',up:1,ic:'cart'},{l:'vis',v:'38,900',d:'+24%',up:1,ic:'users'},{l:'conv',v:'3.2%',d:'-0.4%',up:0,ic:'chart'}];
+const ORDERS=[['#8841',{ar:'سارة أحمد',en:'Sara Ahmed'},{ar:'سماعات برو',en:'Headphones Pro'},1850,'done'],['#8840',{ar:'محمد علي',en:'Mohamed Ali'},{ar:'ساعة ذكية',en:'Smartwatch'},2900,'pend'],['#8839',{ar:'منى حسن',en:'Mona Hassan'},{ar:'حامل لابتوب',en:'Laptop stand'},640,'done'],['#8838',{ar:'أحمد سمير',en:'Ahmed Samir'},{ar:'تيشيرت قطن',en:'Cotton tee'},350,'canc'],['#8837',{ar:'نور الدين',en:'Nour Eldin'},{ar:'مصباح مكتب',en:'Desk lamp'},430,'done'],['#8836',{ar:'هدى كامل',en:'Hoda Kamel'},{ar:'شنطة ظهر',en:'Backpack'},780,'pend'],['#8835',{ar:'كريم فؤاد',en:'Karim Fouad'},{ar:'كوب ترمس',en:'Thermal mug'},290,'done']];
+function lineChart(cv,data,labels){const x=cv.getContext('2d'),W=cv.width=cv.offsetWidth*2,H=cv.height=180*2;x.scale(1,1);
+const max=Math.max(...data)*1.15,pad=26,W2=W-pad*2,H2=H-70;
+x.strokeStyle='#e3e8f0';x.lineWidth=1;x.font='20px system-ui';x.fillStyle='#94a3b8';
+for(let i=0;i<4;i++){const y=20+H2*i/3;x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke()}
+const px=i=>pad+W2*i/(data.length-1),py=v=>20+H2*(1-v/max);
+const grd=x.createLinearGradient(0,0,0,H);grd.addColorStop(0,'rgba(37,99,235,.28)');grd.addColorStop(1,'rgba(37,99,235,0)');
+x.beginPath();x.moveTo(px(0),py(data[0]));data.forEach((v,i)=>x.lineTo(px(i),py(v)));x.lineTo(px(data.length-1),H-50);x.lineTo(px(0),H-50);x.closePath();x.fillStyle=grd;x.fill();
+x.beginPath();data.forEach((v,i)=>i?x.lineTo(px(i),py(v)):x.moveTo(px(i),py(v)));x.strokeStyle='#2563eb';x.lineWidth=4;x.lineJoin='round';x.stroke();
+data.forEach((v,i)=>{x.beginPath();x.arc(px(i),py(v),5,0,7);x.fillStyle='#fff';x.fill();x.strokeStyle='#2563eb';x.lineWidth=3;x.stroke();x.fillStyle='#94a3b8';x.textAlign='center';x.fillText(labels[i],px(i),H-18)})}
+function donut(cv,parts,colors){const x=cv.getContext('2d'),W=cv.width=cv.offsetWidth*2,H=cv.height=200*2,cx=W/2,cy=H/2,r=Math.min(W,H)/2.6;
+let a=-Math.PI/2;parts.forEach((p,i)=>{const a2=a+p/100*Math.PI*2;x.beginPath();x.arc(cx,cy,r,a,a2);x.arc(cx,cy,r*.62,a2,a,true);x.closePath();x.fillStyle=colors[i];x.fill();a=a2})}
+function bars(cv,data,labels){const x=cv.getContext('2d'),W=cv.width=cv.offsetWidth*2,H=cv.height=170*2,max=Math.max(...data)*1.1,bw=W/data.length;
+data.forEach((v,i)=>{const h=(H-56)*v/max;x.fillStyle=i===5?'#93c5fd':'#2563eb';const bx=i*bw+bw*.22,by=H-46-h;
+x.beginPath();x.roundRect(bx,by,bw*.56,h,[8,8,0,0]);x.fill();x.fillStyle='#94a3b8';x.font='19px system-ui';x.textAlign='center';x.fillText(labels[i],i*bw+bw/2,H-14)})}
+function r(){
+if(!authed){$('#app').innerHTML=`<div class="login"><div class="card ${shake?'shake':''}"><h1>${I('chart')} ${T(TXT.title)}</h1><p class="muted" style="margin-top:0">${T(TXT.sub)}</p>
+<div class="field"><label>${T(TXT.user)}</label><input id="u" dir="ltr" autocomplete="off"></div>
+<div class="field"><label>${T(TXT.pass)}</label><input id="p" type="password" dir="ltr"></div>
+<button class="btn" style="width:100%" onclick="go()">${I('lock')} ${T(TXT.in)}</button>
+<div class="hint">${T(TXT.hint)}</div></div></div>`;
+const pi=$('#p');pi&&pi.addEventListener('keydown',e=>{if(e.key==='Enter')go()});return}
+const srcs=TXT.srcs[LANG];
+$('#app').innerHTML=`<div class="layout"><div class="side" id="side"><div class="lg">${I('chart')} <span>Pulse</span></div>
+<a href="#" class="${sec==='over'?'on':''}" onclick="sec='over';r();return false">${I('grid')} <span>${T(TXT.over)}</span></a>
+<a href="#" class="${sec==='rep'?'on':''}" onclick="sec='rep';r();return false">${I('chart')} <span>${T(TXT.rep)}</span></a>
+<a href="#" class="${sec==='usr'?'on':''}" onclick="sec='usr';r();return false">${I('users')} <span>${T(TXT.usr)}</span></a>
+<a href="#" class="${sec==='set'?'on':''}" onclick="sec='set';r();return false">${I('gear')} <span>${T(TXT.set)}</span></a>
+<a href="#" style="margin-top:auto" onclick="authed=false;S.set('pd_auth',false);r();return false">${I('logout')} <span>${T(TXT.out)}</span></a></div>
+<div class="main"><div class="top"><div class="row"><button class="btn ghost sm" style="display:none" id="mb" onclick="$('#side').classList.toggle('open')">${I('menu')}</button><b>${T(TXT[sec==='over'?'over':sec])}</b></div><div class="row"><span class="avatar" style="background:#2563eb">D</span><span class="muted" style="font-size:13px">demo</span></div></div>
+<div class="body">${sec==='over'?`
+<div class="kpis">${K.map(k=>`<div class="kpi"><div class="l">${I(k.ic)} ${T(TXT[k.l])}</div><div class="v" dir="ltr">${k.v}</div><div class="d ${k.up?'up':'dn'}">${k.d} ${k.up?'▲':'▼'}</div></div>`).join('')}</div>
+<div class="charts"><div class="card"><b>${T(TXT.week)}</b><canvas id="c1" style="height:180px"></canvas></div>
+<div class="card"><b>${T(TXT.src)}</b><canvas id="c2" style="height:200px"></canvas><div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${srcs.map((s,i)=>`<div class="row" style="font-size:12px"><span style="width:10px;height:10px;border-radius:3px;background:${['#2563eb','#7c3aed','#0ea5e9','#f59e0b'][i]}"></span>${s}<b style="margin-inline-start:auto">${[46,27,17,10][i]}%</b></div>`).join('')}</div></div></div>
+<div class="charts" style="grid-template-columns:1fr 2fr"><div class="card"><b>${T(TXT.ord)} / ${T(TXT.week)}</b><canvas id="c3" style="height:170px"></canvas></div>
+<div class="card" style="overflow:auto"><b>${T(TXT.recent)}</b><table><thead><tr><th onclick="sortBy('id')">${T(TXT.id)}</th><th onclick="sortBy('cust')">${T(TXT.cust)}</th><th onclick="sortBy('amt')">${T(TXT.amt)} ${sortK==='amt'?(sortD>0?'↑':'↓'):''}</th><th>${T(TXT.st)}</th></tr></thead><tbody>${[...ORDERS].sort((a,b)=>sortK==='amt'?(a[3]-b[3])*sortD:sortK==='id'?a[0].localeCompare(b[0])*sortD:a[1][LANG].localeCompare(b[1][LANG])*sortD).map(o=>`<tr><td><bdi>${o[0]}</bdi></td><td>${o[1][LANG]}</td><td><bdi>${fmtN(o[2])}</bdi></td><td><span class="stp ${o[3]==='done'?'ok':o[3]==='pend'?'warn':'bad'}">${T(TXT[o[3]])}</span></td></tr>`).join('')}</tbody></table></div></div>`
+:`<div class="card center muted" style="padding:60px 20px">${T(TXT.stub)}</div>`}
+<div class="note" style="padding:0">${T(TXT.note)}</div></div></div></div>`;
+if(sec==='over'){lineChart($('#c1'),[12,19,14,22,18,26,24],TXT.days[LANG]);donut($('#c2'),[46,27,17,10],['#2563eb','#7c3aed','#0ea5e9','#f59e0b']);bars($('#c3'),[40,62,55,78,64,92,70],TXT.days[LANG])}
+if(window.innerWidth<=560)$('#mb').style.display=''}
+function go(){const u=$('#u').value.trim(),p=$('#p').value;if(u==='demo'&&p==='demo123'){authed=true;S.set('pd_auth',true)}else{shake=true;r();setTimeout(()=>{shake=false;const c=$('.login .card');c&&c.classList.remove('shake')},450)}r()}
+function sortBy(k){if(sortK===k)sortD*=-1;else{sortK=k;sortD=1}r()}
+r();
+</script></body></html>

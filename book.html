@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mawid Booking</title><link rel="stylesheet" href="demo.css">
+<style>
+:root{--ac:#c2410c;--bg:#fdf7f2}
+.sv{display:flex;gap:10px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:#fff;transition:.15s}
+.sv:hover{border-color:var(--ac)}.sv.on{border-color:var(--ac);background:#fff4ec;box-shadow:0 4px 14px rgba(194,65,12,.12)}
+.sv .ic{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.sv b{display:block;font-size:13.5px}.sv span{font-size:11.5px;color:var(--mut)}
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps i{flex:1;height:5px;border-radius:99px;background:var(--line)}
+.steps i.on{background:var(--ac)}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dw{font-size:10.5px;color:var(--mut);text-align:center;padding:4px 0}
+.cal .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:13px;border:1.5px solid transparent;background:#fff;cursor:pointer}
+.cal .d:hover{border-color:var(--ac)}
+.cal .d.off{background:none;color:#ccc;cursor:default}
+.cal .d.on{background:var(--ac);color:#fff;font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:12px}
+.slot{padding:9px 4px;text-align:center;border:1.5px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px;cursor:pointer}
+.slot:hover{border-color:var(--ac)}.slot.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.slot.taken{background:#f3f1ef;color:#bbb;text-decoration:line-through;cursor:default;border-color:transparent}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.bk{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#fff}
+</style></head><body><div id="app"></div><script src="demo.js"></script><script>
+const TXT={
+ title:{ar:'موعد',en:'Mawid'},sub:{ar:'نظام حجز مواعيد',en:'Appointment booking'},
+ book:{ar:'احجز موعد',en:'Book'},mine:{ar:'حجوزاتي',en:'My bookings'},
+ s1:{ar:'اختر الخدمة',en:'Pick a service'},s2:{ar:'اختر اليوم',en:'Pick a day'},s3:{ar:'اختر الوقت',en:'Pick a time'},s4:{ar:'بياناتك',en:'Your details'},
+ next:{ar:'التالي',en:'Next'},back:{ar:'رجوع',en:'Back'},confirm:{ar:'تأكيد الحجز',en:'Confirm booking'},
+ name:{ar:'الاسم',en:'Name'},phone:{ar:'رقم الموبايل',en:'Phone number'},
+ eName:{ar:'اكتب الاسم',en:'Name is required'},ePhone:{ar:'اكتب رقم موبايل صحيح',en:'Enter a valid phone number'},
+ min:{ar:'دقيقة',en:'min'},none:{ar:'لا توجد حجوزات بعد',en:'No bookings yet'},cancel:{ar:'إلغاء الحجز',en:'Cancel'},
+ done:{ar:'تم الحجز (تجريبي)',en:'Booked (demo)'},with:{ar:'مع',en:'with'},
+ eSlot:{ar:'اختر وقتًا متاحًا',en:'Pick an available slot'},
+ note:{ar:'مشروع تدريبي - الحجوزات محفوظة في متصفحك فقط',en:'Practice project - bookings stay in your browser'}};
+const SV=[{id:'cut',ic:'scissors',c:'#c2410c',n:{ar:'قص شعر',en:'Haircut'},min:30,p:150},{id:'beard',ic:'spark',c:'#9a3412',n:{ar:'تهذيب ذقن',en:'Beard trim'},min:20,p:80},{id:'facial',ic:'leaf',c:'#15803d',n:{ar:'تنظيف بشرة',en:'Facial care'},min:45,p:250},{id:'full',ic:'star',c:'#7c2d12',n:{ar:'باقة كاملة',en:'Full package'},min:75,p:400}];
+const SLOTS=['10:00','10:45','11:30','12:15','13:00','13:45','14:30','15:15','16:00','16:45','17:30','18:15'];
+const MN={ar:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const DW={ar:['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'],en:['Su','Mo','Tu','We','Th','Fr','Sa']};
+let tab='book',step=1,sv=null,day=null,slot=null,errs={},view=new Date();view.setDate(1);
+let bks=S.get('mw_bks',[]);
+const taken=d=>{const seedN={'2026-12-05':['10:00','13:00'],'2026-12-08':['11:30','16:00'],'2026-12-10':['12:15']}[d]||[];return seedN.concat(bks.filter(b=>b.day===d).map(b=>b.slot))};
+const iso=(y,m,dd)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+function calH(){const y=view.getFullYear(),m=view.getMonth(),first=(new Date(y,m,1)).getDay(),days=new Date(y,m+1,0).getDate(),td=todayStr();
+let cells='';for(let i=0;i<first;i++)cells+='<span></span>';
+for(let d=1;d<=days;d++){const dt=iso(y,m,d),off=dt<td||new Date(y,m,d).getDay()===5;
+cells+=`<button class="d ${off?'off':''} ${day===dt?'on':''}" ${off?'disabled':''} onclick="day='${dt}';slot=null;r()">${d}</button>`}
+return `<div class="cal-h"><button class="btn ghost sm" onclick="view.setMonth(view.getMonth()-1);r()">‹</button><b>${MN[LANG][m]} ${y}</b><button class="btn ghost sm" onclick="view.setMonth(view.getMonth()+1);r()">›</button></div>
+<div class="cal">${DW[LANG].map(d=>`<span class="dw">${d}</span>`).join('')}${cells}</div>`}
+function r(){let h=`<div class="bar"><b>${I('cal')} ${T(TXT.title)} · ${T(TXT.sub)}</b></div><div class="wrap" style="max-width:640px">
+<div class="tabs"><button class="chip ${tab==='book'?'on':''}" onclick="tab='book';r()">${I('cal')} ${T(TXT.book)}</button><button class="chip ${tab==='mine'?'on':''}" onclick="tab='mine';r()">${I('list')} ${T(TXT.mine)} (${bks.length})</button></div>`;
+if(tab==='mine'){h+=bks.length?bks.map((b,i)=>{const s=SV.find(x=>x.id===b.sv);return `<div class="bk"><span class="avatar" style="background:${s.c}">${I(s.ic)}</span><div style="flex:1"><b style="font-size:13.5px">${s.n[LANG]}</b><div class="muted" style="font-size:12px"><bdi>${b.day} · ${b.slot}</bdi> · ${esc(b.name)}</div></div><button class="btn red sm" onclick="bks.splice(${i},1);S.set('mw_bks',bks);r()">${T(TXT.cancel)}</button></div>`}).join(''):`<div class="card center muted" style="padding:40px">${T(TXT.none)}</div>`}
+else{h+=`<div class="steps">${[1,2,3,4].map(i=>`<i class="${step>=i?'on':''}"></i>`).join('')}</div><div class="card">`;
+if(step===1){h+=`<b class="mb" style="display:block">${T(TXT.s1)}</b><div class="grid">${SV.map(s=>`<div class="sv ${sv===s.id?'on':''}" onclick="sv='${s.id}';r()"><span class="ic" style="background:${s.c}">${I(s.ic)}</span><div style="flex:1"><b>${s.n[LANG]}</b><span>${s.min} ${T(TXT.min)} · ${s.p} ${T({ar:'ج.م',en:'EGP'})}</span></div>${sv===s.id?I('check'):''}</div>`).join('')}</div>
+<button class="btn mt" style="width:100%" ${sv?'':'disabled'} onclick="step=2;r()">${T(TXT.next)} ←</button>`}
+else if(step===2){h+=`<b class="mb" style="display:block">${T(TXT.s2)}</b>${calH()}<div class="row mt"><button class="btn ghost" onclick="step=1;r()">${T(TXT.back)}</button><button class="btn" style="flex:1" ${day?'':'disabled'} onclick="step=3;r()">${T(TXT.next)} ←</button></div>`}
+else if(step===3){const tk=taken(day);h+=`<b style="display:block">${T(TXT.s3)} · <bdi>${day}</bdi></b><div class="slots">${SLOTS.map(s=>`<button class="slot ${tk.includes(s)?'taken':''} ${slot===s?'on':''}" ${tk.includes(s)?'disabled':''} onclick="slot='${s}';r()">${s}</button>`).join('')}</div><div class="err">${errs.slot||''}</div><div class="row mt"><button class="btn ghost" onclick="step=2;r()">${T(TXT.back)}</button><button class="btn" style="flex:1" onclick="if(!slot){errs.slot='${T(TXT.eSlot)}';r()}else{errs={};step=4;r()}">${T(TXT.next)} ←</button></div>`}
+else{const s=SV.find(x=>x.id===sv);h+=`<b class="mb" style="display:block">${T(TXT.s4)}</b>
+<div class="card mb" style="background:var(--bg);box-shadow:none;font-size:13px"><b>${s.n[LANG]}</b> · <bdi>${day} · ${slot}</bdi> · ${s.p} ${T({ar:'ج.م',en:'EGP'})}</div>
+<div class="field"><label>${T(TXT.name)}</label><input id="b-name"><div class="err">${errs.name||''}</div></div>
+<div class="field"><label>${T(TXT.phone)}</label><input id="b-phone" dir="ltr" inputmode="tel"><div class="err">${errs.phone||''}</div></div>
+<div class="row"><button class="btn ghost" onclick="step=3;r()">${T(TXT.back)}</button><button class="btn" style="flex:1" onclick="confirmB()">${I('check')} ${T(TXT.confirm)}</button></div>`}
+h+='</div>'}
+$('#app').innerHTML=h+`</div><div class="note">${T(TXT.note)}</div>`}
+function confirmB(){const n=$('#b-name').value.trim(),p=$('#b-phone').value.trim();errs={};
+if(!n)errs.name=T(TXT.eName);if(!/^[0-9+\s-]{8,}$/.test(p))errs.phone=T(TXT.ePhone);
+if(Object.keys(errs).length){r();return}
+bks.push({sv,day,slot,name:n,phone:p});S.set('mw_bks',bks);
+tab='mine';step=1;sv=null;day=null;slot=null;errs={};r();alert(T(TXT.done))}
+r();
+</script></body></html>

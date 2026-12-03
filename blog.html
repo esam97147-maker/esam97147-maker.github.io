@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mudawwin Blog</title><link rel="stylesheet" href="demo.css">
+<style>
+:root{--ac:#7c3aed;--bg:#f7f5fb}
+.post{display:flex;gap:14px;align-items:stretch;padding:12px;cursor:pointer;transition:transform .15s}
+.post:hover{transform:translateY(-2px)}
+.post .cv{width:104px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85)}
+.post .cv svg{width:34px;height:34px}
+.post h3{margin:0 0 4px;font-size:15px}
+.post p{margin:0;font-size:12.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post .mt2{font-size:11px;color:var(--mut);margin-top:6px;display:flex;gap:10px}
+.body p{line-height:1.9;font-size:14.5px}
+@media(max-width:480px){.post .cv{width:76px}}
+</style></head><body><div id="app"></div><script src="demo.js"></script><script>
+const TXT={
+ title:{ar:'مُدوِّن',en:'Mudawwin'},sub:{ar:'مدونة بلوحة إدارة',en:'Blog with an admin panel'},
+ admin:{ar:'وضع المشرف',en:'Admin mode'},exit:{ar:'وضع القارئ',en:'Reader mode'},
+ newp:{ar:'مقال جديد',en:'New post'},edit:{ar:'تعديل',en:'Edit'},del:{ar:'حذف',en:'Delete'},back:{ar:'كل المقالات',en:'All posts'},
+ pt:{ar:'عنوان المقال',en:'Post title'},ptag:{ar:'التصنيف',en:'Tag'},pbody:{ar:'نص المقال',en:'Post body'},
+ pub:{ar:'نشر',en:'Publish'},save:{ar:'حفظ التعديلات',en:'Save changes'},cancel:{ar:'إلغاء',en:'Cancel'},
+ read:{ar:'دقيقة قراءة',en:'min read'},search:{ar:'ابحث في المقالات...',en:'Search posts...'},
+ none:{ar:'لا توجد مقالات مطابقة',en:'No matching posts'},
+ eT:{ar:'اكتب عنوانًا',en:'Title is required'},eB:{ar:'اكتب نص المقال',en:'Body is required'},
+ sure:{ar:'حذف هذا المقال؟',en:'Delete this post?'},
+ note:{ar:'مشروع تدريبي - المقالات محفوظة في متصفحك فقط',en:'Practice project - posts stay in your browser'}};
+const GS=['linear-gradient(135deg,#667eea,#764ba2)','linear-gradient(135deg,#11998e,#38ef7d)','linear-gradient(135deg,#f2994a,#f2c94c)','linear-gradient(135deg,#f857a6,#ff5858)'];
+const seed=[
+{id:1,t:{ar:'لماذا أتعلم البرمجة؟',en:'Why am I learning to code?'},tag:{ar:'رحلتي',en:'My journey'},g:0,ic:'spark',d:'2026-11-20',
+b:{ar:'بدأت رحلتي مع البرمجة لأنني أحب فكرة أن فكرة تتحول لشيء حقيقي يستخدمه الناس. في هذا المقال أحكي عن البداية، والصعوبات التي واجهتني، ولماذا أعتقد أن الاستمرارية أهم من الموهبة.\n\nأهم درس تعلمته حتى الآن: لا تقارن بدايتك بمنتصف طريق غيرك. كل سطر كود تكتبه اليوم هو خطوة.',en:'I started learning to code because I love how an idea can turn into something real that people use. In this post I share my start, the difficulties I faced, and why I believe consistency beats talent.\n\nThe biggest lesson so far: do not compare your beginning to someone else\'s middle. Every line of code you write today is a step forward.'}},
+{id:2,t:{ar:'5 أشياء اتمنيت أعرفها قبل تعلم JavaScript',en:'5 things I wish I knew before learning JavaScript'},tag:{ar:'تعلم',en:'Learning'},g:1,ic:'code',d:'2026-11-28',
+b:{ar:'بعد شهور من تعلم جافاسكريبت، هذه أهم خمس نقاط كانت ستختصر علي وقتًا كثيرًا: افهم الأساسيات قبل أي إطار عمل، اكتب كودًا كل يوم ولو قليلًا، تعلم قراءة الأخطاء بدل الخوف منها، ابنِ مشاريع صغيرة بدل الدروس المتكررة، وشارك ما تتعلمه.\n\nالتطبيق العملي هو الفرق بين من "شاف" الدرس ومن "تعلم" فعلًا.',en:'After months of learning JavaScript, these five points would have saved me a lot of time: learn the basics before any framework, write code every day even a little, learn to read errors instead of fearing them, build small projects instead of repeating tutorials, and share what you learn.\n\nPractice is the difference between someone who "watched" a lesson and someone who actually learned.'}},
+{id:3,t:{ar:'كيف بنيت أول متجر إلكتروني لي',en:'How I built my first online store'},tag:{ar:'مشاريع',en:'Projects'},g:2,ic:'store',d:'2026-12-02',
+b:{ar:'في هذا المقال أشرح خطوات بناء متجر إلكتروني بسيط: هيكلة المنتجات، إدارة السلة في المتصفح، وتجربة المستخدم في صفحة الدفع.\n\nأصعب جزء كان التفكير في كل الحالات: ماذا لو حذف المستخدم آخر منتج؟ ماذا لو أدخل كود خصم خاطئ؟ التفاصيل الصغيرة هي ما يجعل التطبيق يبدو احترافيًا.',en:'In this post I walk through building a simple online store: structuring products, managing the cart in the browser, and the checkout experience.\n\nThe hardest part was thinking about every edge case: what if the user removes the last item? What if they enter a wrong promo code? The small details are what makes an app feel professional.'}}];
+let posts=S.get('md_posts',null);if(!posts){posts=seed;S.set('md_posts',posts)}
+let admin=S.get('md_admin',false),openId=null,editing=null,q='',errs={};
+const rd=b=>Math.max(1,Math.round(b.split(/\s+/).length/180));
+function r(){let h=`<div class="bar"><b>${I('pencil')} ${T(TXT.title)}</b><button class="pill" onclick="admin=!admin;S.set('md_admin',admin);openId=null;editing=null;r()">${admin?T(TXT.exit):T(TXT.admin)}</button></div><div class="wrap" style="max-width:720px">`;
+if(editing){h+=editH()}
+else if(openId!==null){const p=posts.find(x=>x.id===openId);
+h+=`<div class="card body"><button class="btn ghost sm mb" onclick="openId=null;r()">${I('back')} ${T(TXT.back)}</button>
+<div style="height:130px;border-radius:12px;background:${GS[p.g]};display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);margin-bottom:14px">${I(p.ic,'width:46px;height:46px')}</div>
+<span class="tagp">${p.tag[LANG]}</span><h2 style="margin:8px 0 4px">${esc(p.t[LANG])}</h2>
+<div class="muted mb" style="font-size:12px"><bdi>${p.d}</bdi> · ${rd(p.b[LANG])} ${T(TXT.read)}</div>
+${p.b[LANG].split('\n\n').map(x=>`<p>${esc(x)}</p>`).join('')}
+${admin?`<div class="row mt"><button class="btn sm" onclick="editing=${p.id};r()">${I('pencil')} ${T(TXT.edit)}</button><button class="btn red sm" onclick="if(confirm('${T(TXT.sure)}')){posts=posts.filter(x=>x.id!==${p.id});S.set('md_posts',posts);openId=null;r()}">${I('trash')} ${T(TXT.del)}</button></div>`:''}</div>`}
+else{h+=`<div class="row mb"><div style="flex:1;position:relative"><span style="position:absolute;top:10px;inset-inline-start:10px;color:var(--mut)">${I('search')}</span><input style="padding-inline-start:36px" value="${esc(q)}" placeholder="${T(TXT.search)}" oninput="q=this.value;r()"></div>
+${admin?`<button class="btn" onclick="editing='new';r()">${I('plus')} ${T(TXT.newp)}</button>`:''}</div>
+${posts.filter(p=>!q||p.t.ar.includes(q)||p.t.en.toLowerCase().includes(q.toLowerCase())).length?'':`<div class="card center muted" style="padding:36px">${T(TXT.none)}</div>`}
+${posts.filter(p=>!q||p.t.ar.includes(q)||p.t.en.toLowerCase().includes(q.toLowerCase())).map(p=>`<div class="card post mb" onclick="openId=${p.id};r()"><div class="cv" style="background:${GS[p.g]}">${I(p.ic)}</div><div style="flex:1;min-width:0"><h3>${esc(p.t[LANG])}</h3><p>${esc(p.b[LANG])}</p><div class="mt2"><span class="tagp">${p.tag[LANG]}</span><span><bdi>${p.d}</bdi></span><span>${rd(p.b[LANG])} ${T(TXT.read)}</span></div></div></div>`).join('')}`}
+$('#app').innerHTML=h+`</div><div class="note">${T(TXT.note)}</div>`}
+function editH(){const p=editing==='new'?{t:{ar:'',en:''},tag:{ar:'',en:''},b:{ar:'',en:''}}:posts.find(x=>x.id===editing);
+return `<div class="card"><h3 style="margin-top:0">${editing==='new'?T(TXT.newp):T(TXT.edit)}</h3>
+<div class="field"><label>${T(TXT.pt)}</label><input id="p-t" value="${esc(p.t[LANG])}"><div class="err">${errs.t||''}</div></div>
+<div class="field"><label>${T(TXT.ptag)}</label><input id="p-tag" value="${esc(p.tag[LANG])}"></div>
+<div class="field"><label>${T(TXT.pbody)}</label><textarea id="p-b" style="min-height:160px">${esc(p.b[LANG])}</textarea><div class="err">${errs.b||''}</div></div>
+<div class="row"><button class="btn" style="flex:1" onclick="savePost()">${editing==='new'?T(TXT.pub):T(TXT.save)}</button><button class="btn ghost" onclick="editing=null;errs={};r()">${T(TXT.cancel)}</button></div></div>`}
+function savePost(){const t=$('#p-t').value.trim(),tag=$('#p-tag').value.trim()||T({ar:'عام',en:'General'}),b=$('#p-b').value.trim();errs={};
+if(!t)errs.t=T(TXT.eT);if(!b)errs.b=T(TXT.eB);if(Object.keys(errs).length){r();return}
+if(editing==='new')posts.unshift({id:Date.now(),t:{ar:t,en:t},tag:{ar:tag,en:tag},b:{ar:b,en:b},g:Math.floor(Math.random()*4),ic:'pencil',d:todayStr()});
+else{const p=posts.find(x=>x.id===editing);p.t[LANG]=t;p.tag[LANG]=tag;p.b[LANG]=b}
+S.set('md_posts',posts);editing=null;errs={};openId=null;r()}
+r();
+</script></body></html>

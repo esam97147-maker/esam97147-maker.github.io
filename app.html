@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masroof App</title><link rel="stylesheet" href="demo.css">
+<style>
+:root{--ac:#db2777;--bg:#2b2b31}
+body{background:#2b2b31;display:flex;flex-direction:column;align-items:center;padding:18px 10px}
+.phone{width:100%;max-width:360px;background:#fdf2f8;border-radius:36px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 0 0 8px #111;min-height:640px;display:flex;flex-direction:column}
+.notch{width:120px;height:22px;background:#111;border-radius:0 0 14px 14px;margin:0 auto}
+.ph-body{flex:1;padding:16px 14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.hero2{background:linear-gradient(135deg,#db2777,#9333ea);border-radius:20px;padding:16px;color:#fff}
+.hero2 .lbl{font-size:11.5px;opacity:.85}
+.hero2 .big{font-size:30px;font-weight:800;line-height:1.2}
+.budget{height:7px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:10px;overflow:hidden}
+.budget span{display:block;height:100%;background:#fff;border-radius:99px}
+.budget-t{font-size:11px;opacity:.9;margin-top:5px}
+.cats{display:flex;gap:7px;flex-wrap:wrap}
+.cchip{border:1.5px solid #f3d1e2;background:#fff;border-radius:99px;padding:8px 12px;font-size:12px;display:inline-flex;gap:5px;align-items:center}
+.cchip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.exp{display:flex;align-items:center;gap:10px;background:#fff;border-radius:13px;padding:10px 12px;box-shadow:0 1px 6px rgba(190,60,130,.08)}
+.exp .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.exp b{font-size:13px;display:block}.exp span{font-size:11px;color:var(--mut)}
+.exp .amt{margin-inline-start:auto;font-weight:800;font-size:13.5px}
+.exp .del{border:0;background:none;color:#e3a9c4;font-size:17px;padding:4px}
+.legend{display:flex;flex-direction:column;gap:5px;font-size:12px}
+.legend .row .dot{width:9px;height:9px;border-radius:3px;display:inline-block}
+.frm{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 6px rgba(190,60,130,.08)}
+</style></head><body><div class="phone"><div class="notch"></div><div class="ph-body" id="app"></div></div><div class="note" style="color:#b9a7b3" id="nt"></div><script src="demo.js"></script><script>
+const TXT={
+ title:{ar:'مصروف',en:'Masroof'},month:{ar:'مصروف الشهر',en:'Spent this month'},budget:{ar:'الميزانية',en:'Budget'},
+ add:{ar:'أضف مصروفًا',en:'Add expense'},amt:{ar:'المبلغ',en:'Amount'},noteF:{ar:'ملاحظة (اختياري)',en:'Note (optional)'},
+ save:{ar:'حفظ',en:'Save'},recent:{ar:'أحدث المصروفات',en:'Recent expenses'},empty:{ar:'لا مصروفات بعد',en:'No expenses yet'},
+ breakdown:{ar:'توزيع المصروفات',en:'Spending breakdown'},
+ eAmt:{ar:'اكتب مبلغًا صحيحًا',en:'Enter a valid amount'},
+ note:{ar:'تطبيق تدريبي - بياناتك محفوظة في متصفحك فقط',en:'Practice app - your data stays in your browser'}};
+const CATS=[{id:'food',ic:'burger',c:'#f59e0b',n:{ar:'أكل',en:'Food'}},{id:'transport',ic:'map',c:'#0ea5e9',n:{ar:'مواصلات',en:'Transport'}},{id:'home',ic:'home',c:'#8b5cf6',n:{ar:'البيت',en:'Home'}},{id:'fun',ic:'game',c:'#ec4899',n:{ar:'ترفيه',en:'Fun'}},{id:'health',ic:'heart',c:'#10b981',n:{ar:'صحة',en:'Health'}},{id:'other',ic:'list',c:'#64748b',n:{ar:'أخرى',en:'Other'}}];
+const BUDGET=5000,cur=T({ar:'ج.م',en:'EGP'});
+let exps=S.get('ms_exp',[{id:1,cat:'food',amt:250,note:{ar:'قهوة مع أصحابي',en:'Coffee with friends'},d:todayStr()},{id:2,cat:'transport',amt:120,note:{ar:'أوبر الشغل',en:'Ride to work'},d:todayStr()},{id:3,cat:'fun',amt:300,note:{ar:'سينما',en:'Cinema'},d:todayStr()}]);
+let cat='food',err='';
+const total=()=>exps.reduce((a,x)=>a+x.amt,0);
+function donut(cv){const x=cv.getContext('2d'),W=cv.width=cv.offsetWidth*2,H=cv.height=W,cx=W/2,cy=H/2,r=W/2.6;
+const byC={};exps.forEach(e=>byC[e.cat]=(byC[e.cat]||0)+e.amt);
+const tot=total();let a=-Math.PI/2;
+if(!tot){x.beginPath();x.arc(cx,cy,r,0,7);x.arc(cx,cy,r*.6,0,7,true);x.fillStyle='#f3d1e2';x.fill();return}
+CATS.forEach(c=>{const v=byC[c.id]||0;if(!v)return;const a2=a+v/tot*Math.PI*2;
+x.beginPath();x.arc(cx,cy,r,a,a2);x.arc(cx,cy,r*.6,a2,a,true);x.closePath();x.fillStyle=c.c;x.fill();a=a2})}
+function r(){const pct=Math.min(100,Math.round(total()/BUDGET*100));
+$('#app').innerHTML=`<div class="hero2"><div class="lbl">${T(TXT.month)}</div><div class="big">${fmtN(total())} ${cur}</div>
+<div class="budget"><span style="width:${pct}%"></span></div><div class="budget-t">${pct}% ${T({ar:'من',en:'of'})} ${fmtN(BUDGET)} ${cur} · ${T(TXT.budget)}</div></div>
+<div class="frm"><b style="font-size:13px">${T(TXT.add)}</b>
+<div class="row mt"><input id="e-amt" type="number" min="1" inputmode="numeric" placeholder="${T(TXT.amt)}" dir="ltr"></div>
+<div class="cats mt">${CATS.map(c=>`<button class="cchip ${cat===c.id?'on':''}" onclick="cat='${c.id}';r()">${I(c.ic,'width:14px;height:14px')} ${c.n[LANG]}</button>`).join('')}</div>
+<div class="row mt"><input id="e-note" placeholder="${T(TXT.noteF)}"></div>
+<div class="err">${err}</div>
+<button class="btn mt" style="width:100%" onclick="add()">${I('plus')} ${T(TXT.save)}</button></div>
+<div class="card" style="box-shadow:0 1px 6px rgba(190,60,130,.08)"><b style="font-size:13px">${T(TXT.breakdown)}</b>
+<div class="row mt" style="align-items:center"><canvas id="dn" style="width:110px;height:110px;flex-shrink:0"></canvas>
+<div class="legend" style="flex:1">${CATS.map(c=>{const v=exps.filter(e=>e.cat===c.id).reduce((a,e)=>a+e.amt,0);if(!v)return'';return `<div class="row"><span class="dot" style="background:${c.c}"></span>${c.n[LANG]}<b style="margin-inline-start:auto">${fmtN(v)}</b></div>`}).join('')}</div></div></div>
+<b style="font-size:13px">${T(TXT.recent)}</b>
+${exps.length?[...exps].reverse().map(e=>{const c=CATS.find(x=>x.id===e.cat);return `<div class="exp"><span class="ic" style="background:${c.c}">${I(c.ic,'width:18px;height:18px')}</span><div><b>${esc(e.note[LANG]||c.n[LANG])}</b><span>${c.n[LANG]} · <bdi>${e.d}</bdi></span></div><span class="amt">-${fmtN(e.amt)}</span><button class="del" onclick="exps=exps.filter(x=>x.id!==${e.id});S.set('ms_exp',exps);r()">×</button></div>`}).join(''):`<p class="muted center">${T(TXT.empty)}</p>`}`;
+donut($('#dn'));$('#nt').textContent=T(TXT.note)}
+function add(){const a=+$('#e-amt').value,n=$('#e-note').value.trim();
+if(!a||a<=0){err=T(TXT.eAmt);r();return}
+exps.push({id:Date.now(),cat,amt:a,note:{ar:n,en:n},d:todayStr()});S.set('ms_exp',exps);err='';r()}
+r();
+</script></body></html>

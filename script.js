@@ -57,12 +57,12 @@ const copy={
 ar:{toggle:'English',theme:'الوضع',name:'عصام محمد',hello:'// مرحبًا، أنا',
 role:'مطور ويب <span class="hl">فرونت إند وباك إند</span> تحت التدريب',
 intro:'أدرس تطوير الويب من خلال دورات متخصصة وأطبّق ما أتعلمه على مشاريع حقيقية تعمل. هذه الصفحة تجمع مشاريعي التدريبية ومهاراتي، وتكبر معي كلما تعلمت أكثر.',
-avail:'متاح لفرص التدريب',cta1:'شاهد المشاريع',cta2:'تواصل معي',
+cta1:'شاهد المشاريع',cta2:'تواصل معي',
 stat1:'مشروع تدريبي',stat2:'تجربة مباشرة',stat3:'تقنيات أستخدمها',
 navProjects:'المشاريع',navAbout:'نبذة',navSkills:'المهارات',navContact:'تواصل',
 aboutLabel:'نبذة عني',
 about1:'أدرس حاليًا تطوير الواجهات الأمامية (HTML وCSS وJavaScript وReact) وتطوير الواجهات الخلفية (PHP وNode.js وExpress وقواعد البيانات)، وأهتم كثيرًا بتصميم الواجهات وتجربة الاستخدام.',
-about2:'كل مشروع في هذه الصفحة مشروع تدريبي بنيته بنفسي أثناء التعلم، وليس عملًا لعميل.',
+about2:'كل مشروع في هذه الصفحة معروض كتجربة تفاعلية ضمن بورتفوليو تعلّمي، وليس عملًا لعميل.',
 pathTitle:'// رحلة التعلم',
 path:[['أساسيات الويب','HTML وCSS وتصميم متجاوب'],['JavaScript','تفاعل، واجهات برمجية، وتخزين محلي'],['الواجهات الخلفية','PHP وNode.js وExpress وقواعد البيانات'],['التالي: React','بناء واجهات حديثة بالمكونات']],
 projectsLabel:'المشاريع',featured:'مشاريع رئيسية',featuredHint:'مشاريع متكاملة بتجارب تفاعلية كاملة، جرّبها بنفسك',
@@ -72,18 +72,18 @@ skillsLabel:'المهارات',skillsNow:'// أستخدم الآن',skillsLearni
 contactLabel:'تواصل معي',
 contactText:'أكواد كل المشاريع مفتوحة على GitHub. روابط LinkedIn والبريد الإلكتروني ستُضاف هنا قريبًا.',
 ghButton:'عصام على GitHub',soon:'قريبًا',
-closing:'كل المشاريع المعروضة مشاريع تدريبية أثناء التعلم، وليست أعمالًا لعملاء.',
+closing:'كل المشاريع المعروضة تجارب تفاعلية ضمن بورتفوليو التعلّم، وليست أعمالًا لعملاء.',
 builtWith:'بُني بـ HTML وCSS وJavaScript خالص، بلا أطر جاهزة',
 updated:'آخر تحديث: ديسمبر 2026'},
 en:{toggle:'عربي',theme:'Theme',name:'Esam Mohamed',hello:'// hello, I am',
 role:'Front-end & back-end <span class="hl">web developer</span> in training',
 intro:'I study web development through dedicated courses and apply what I learn to real, working projects. This page gathers my practice projects and skills, and grows as I learn more.',
-avail:'Open to internships',cta1:'View projects',cta2:'Get in touch',
+cta1:'View projects',cta2:'Get in touch',
 stat1:'practice projects',stat2:'live demos',stat3:'technologies I use',
 navProjects:'Projects',navAbout:'About',navSkills:'Skills',navContact:'Contact',
 aboutLabel:'About me',
 about1:"I'm currently taking courses in front-end development (HTML, CSS, JavaScript, React) and back-end development (PHP, Node.js, Express, databases), and I care deeply about interface design and user experience.",
-about2:'Every project on this page is a practice project I built myself while learning, not client work.',
+about2:'Every project on this page is presented as an interactive practice demo in my learning portfolio, not client work.',
 pathTitle:'// learning path',
 path:[['Web fundamentals','HTML, CSS and responsive design'],['JavaScript','Interaction, APIs and local storage'],['Back end','PHP, Node.js, Express and databases'],['Next: React','Modern component-based interfaces']],
 projectsLabel:'Projects',featured:'Featured projects',featuredHint:'End-to-end projects with full interactive demos, try them yourself',
@@ -93,7 +93,7 @@ skillsLabel:'Skills',skillsNow:'// using now',skillsLearning:'// currently learn
 contactLabel:'Get in touch',
 contactText:'The code for every project is open on GitHub. LinkedIn and email links are coming soon.',
 ghButton:'Esam on GitHub',soon:'soon',
-closing:'All projects shown are practice projects built while learning, not client work.',
+closing:'All projects shown are interactive practice demos in a learning portfolio, not client work.',
 builtWith:'Built with vanilla HTML, CSS and JavaScript, no frameworks',
 updated:'Last updated December 2026'}};
 const demoCopy={
@@ -137,7 +137,7 @@ document.documentElement.lang=lang;document.documentElement.dir=dirOf();document
 document.title=lang==='ar'?'عصام محمد | مطور ويب':'Esam Mohamed | Web Developer';
 const feat=projects.filter(hasDemo).slice(0,7),rest=projects.filter(p=>!feat.includes(p));
 root.innerHTML=`<nav class="nav"><a class="logo" href="#top"><span>EM</span></a><div class="nav-links"><a href="#about"><i>01.</i>${c.navAbout}</a><a href="#projects"><i>02.</i>${c.navProjects}</a><a href="#skills"><i>03.</i>${c.navSkills}</a><a href="#contact"><i>04.</i>${c.navContact}</a></div><div class="nav-act"><a class="ib" href="${GH}" target="_blank" rel="noopener" aria-label="GitHub">${ICN.gh}</a><button type="button" class="ib" data-a="theme" aria-label="${c.theme}">${theme==='dark'?ICN.sun:ICN.moon}</button><button type="button" class="ib txt" data-a="lang">${c.toggle}</button></div></nav>
-<header class="hero" id="top"><div class="blob b1"></div><div class="blob b2"></div><div class="hero-in"><span class="pill-avail"><span class="dot"></span>${c.avail}</span><p class="hello">${c.hello}</p><h1 class="hname">${c.name}</h1><p class="role">${c.role}</p><p class="intro">${c.intro}</p><div class="hero-cta"><a class="btn pri" href="#projects">${c.cta1} ${ICN.arrow}</a><a class="btn alt" href="${GH}" target="_blank" rel="noopener">${ICN.gh} GitHub</a></div><div class="stats"><div><b>${projects.length}</b><span>${c.stat1}</span></div><div><b>${demos}</b><span>${c.stat2}</span></div><div><b>${skillsNow.length}</b><span>${c.stat3}</span></div></div></div></header>
+<header class="hero" id="top"><div class="blob b1"></div><div class="blob b2"></div><div class="hero-in"><p class="hello">${c.hello}</p><h1 class="hname">${c.name}</h1><p class="role">${c.role}</p><p class="intro">${c.intro}</p><div class="hero-cta"><a class="btn pri" href="#projects">${c.cta1} ${ICN.arrow}</a><a class="btn alt" href="${GH}" target="_blank" rel="noopener">${ICN.gh} GitHub</a></div><div class="stats"><div><b>${projects.length}</b><span>${c.stat1}</span></div><div><b>${demos}</b><span>${c.stat2}</span></div><div><b>${skillsNow.length}</b><span>${c.stat3}</span></div></div></div></header>
 <section class="sec" id="about">${secH('01',c.aboutLabel)}<div class="about-grid"><div class="about rv"><p>${c.about1}</p><p class="mut">${c.about2}</p></div><aside class="pathcard rv"><h3>${c.pathTitle}</h3><ol class="path">${c.path.map(p=>`<li><b>${p[0]}</b><span>${p[1]}</span></li>`).join('')}</ol></aside></div></section>
 <section class="sec" id="projects">${secH('02',c.featured)}<p class="sec-sub rv">${c.featuredHint}</p><div class="pgrid big">${feat.map((p,i)=>card(p,i,true,c)).join('')}</div><div style="margin-top:70px">${secH('02.5',c.more)}<p class="sec-sub rv">${c.moreHint}</p></div><div class="pgrid small">${rest.map((p,i)=>card(p,feat.length+i,false,c)).join('')}</div></section>
 <section class="sec" id="skills">${secH('03',c.skillsLabel)}<div class="skills"><div class="sk rv"><h3>${c.skillsNow}</h3><div class="tags lg">${skillsNow.map(s=>`<span class="tag" dir="ltr">${s}</span>`).join('')}</div></div><div class="sk rv"><h3>${c.skillsLearning}</h3><div class="tags lg">${skillsLearning[lang].map(s=>`<span class="tag ghost" dir="ltr">${s}</span>`).join('')}</div></div></div></section>

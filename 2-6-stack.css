@@ -1,0 +1,22 @@
+.st-h{margin:6px 0 14px;font-size:18px}
+.st-layers{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:30px}
+@media(min-width:760px){.st-layers{grid-template-columns:repeat(3,1fr)}}
+.st-layer{background:var(--surface);border:1px solid var(--hairline);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.st-l{color:var(--teal);font-weight:700;font-size:14px}
+.st-v{font-family:var(--mono);font-size:14px;color:var(--ink);line-height:1.8}
+.st-grid{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:900px){.st-grid{grid-template-columns:1fr 1fr;align-items:start}}
+.st-card{background:var(--surface);border:1px solid var(--hairline);border-radius:20px;padding:20px;min-width:0}
+.st-card h3{margin:10px 0 6px;font-size:18px}
+.st-p{margin:0 0 14px;color:var(--ink-2);font-size:15px}
+.st-f{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--gold)}
+.st-code{margin:0;padding:12px 14px;background:var(--bg2);border:1px solid var(--hairline);border-radius:12px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.6;text-align:left;color:var(--ink);max-width:100%}
+.st-code code{white-space:pre;font-family:inherit}
+.st-note{margin:16px 0 0;font-size:13px;color:var(--ink-2)}
+.vu-list{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.vu-list label{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--raised);border:1px solid var(--hairline);cursor:pointer;font-family:var(--mono);font-size:13.5px}
+.vu-list input{accent-color:var(--teal);width:16px;height:16px}
+.vu-bar{height:10px;border-radius:99px;background:var(--raised);overflow:hidden;border:1px solid var(--hairline)}
+.vu-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .3s}
+.vu-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--ink-2)}
+.vu-foot button{padding:6px 14px;border-radius:99px;border:1px solid var(--hairline);background:var(--raised);color:var(--ink);cursor:pointer;font-size:13px}

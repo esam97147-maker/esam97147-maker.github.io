@@ -1,3 +1,4 @@
+.about-photo{display:block;width:200px;max-width:60%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 20%;border-radius:20px;border:2px solid var(--teal);box-shadow:var(--shadow);margin:0 0 22px}
 :root{--bg:#07100e;--bg2:#0c1a17;--surface:#10211e;--ink:#eef5f2;--ink-2:#9fb3ad;--hairline:rgba(255,255,255,.1);--teal:#2dd4bf;--gold:#e8b84a;--raised:rgba(255,255,255,.06);--red:#ff6b7a;--shadow:0 30px 80px rgba(0,0,0,.45);--navbg:rgba(7,16,14,.75);--mono:ui-monospace,'SF Mono','Cascadia Code',Menlo,Consolas,monospace}
 [data-theme=light]{--bg:#f6f4ef;--bg2:#ffffff;--surface:#ffffff;--ink:#12201c;--ink-2:#5a6c66;--hairline:rgba(18,32,28,.12);--teal:#0d9488;--gold:#b8860b;--raised:rgba(18,32,28,.05);--red:#d63b4a;--shadow:0 30px 70px rgba(30,40,36,.16);--navbg:rgba(246,244,239,.8)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}

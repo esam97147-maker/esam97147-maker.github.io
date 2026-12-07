@@ -161,3 +161,9 @@ h2{font-size:clamp(27px,4.5vw,40px);margin:0;letter-spacing:-.02em;line-height:1
 .port-quiz-opt.is-wrong{border-color:var(--red);background:rgba(255,107,122,.1)}
 .port-quiz-result{text-align:center;padding:10px 0}
 .port-quiz-score{font-size:20px;font-weight:700;margin-bottom:12px}
+
+/* project covers: real screenshots inside the existing browser frame */
+.cover.has-i::before,.cover.has-i::after{display:none}
+.cover img.cv-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.cover.has-i svg{opacity:0}
+.cover.has-i .cv-t{background:rgba(4,10,8,.66);padding:2px 9px;border-radius:999px;font-size:10.5px;letter-spacing:.06em;color:rgba(255,255,255,.94);backdrop-filter:blur(4px)}

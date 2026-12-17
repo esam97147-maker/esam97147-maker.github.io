@@ -521,3 +521,6 @@ html{background:var(--ink);transition:background .45s ease}
 [dir=rtl] .pathcard h3{letter-spacing:0;font-size:12px}
 /* Arabic is cursive: negative tracking makes the joins collide */
 [dir=rtl] .hero h1{letter-spacing:normal}
+
+/* Arabic labels: use the Arabic face so the comma and joins render properly */
+[dir=rtl] .eyebrow,[dir=rtl] .pathcard h3{font-family:var(--sans);font-weight:500;font-size:12.5px;letter-spacing:0;text-transform:none}

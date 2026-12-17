@@ -507,3 +507,7 @@ html{background:var(--ink);transition:background .45s ease}
 [data-theme=light]{--h1a:#0d0d14;--h1b:#5b3cf0;--h1c:#0b8f78}
 .hero h1{background-image:linear-gradient(100deg,var(--h1a) 10%,var(--h1b) 52%,var(--h1c) 96%)}
 [dir=rtl] .hero h1{background-image:linear-gradient(-100deg,var(--h1a) 10%,var(--h1b) 52%,var(--h1c) 96%)}
+
+/* the custom cursor stays hidden until the pointer actually moves */
+.cur{opacity:0;transition:opacity .35s ease}
+.cur.is-live{opacity:1}

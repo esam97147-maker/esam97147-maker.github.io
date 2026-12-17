@@ -465,7 +465,7 @@ function bindMagnet(){
   const box=document.getElementById('cur'); if(!box||!fine||reduce) return;
   const dot=box.querySelector('.cur-d'),ring=box.querySelector('.cur-r');
   let tx=innerWidth/2,ty=innerHeight/2,rx=tx,ry=ty;
-  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;dot.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;},{passive:true});
+  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;dot.style.transform=`translate(${tx}px,${ty}px) translate(-50%,-50%)`;box.classList.add('is-live')},{passive:true});
   (function loop(){rx+=(tx-rx)*.16;ry+=(ty-ry)*.16;ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;requestAnimationFrame(loop)})();
   document.addEventListener('pointerover',e=>{
     const hot=e.target.closest('a,button,[data-tilt],.gcard');

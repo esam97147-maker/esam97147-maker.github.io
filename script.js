@@ -114,7 +114,7 @@ ar:{
   nav:{about:'نبذة',certs:'الشهادات',projects:'المشاريع',stack:'التقنيات',contact:'تواصل'},
   langLabel:'English',theme:'تبديل الوضع',menuLabel:'القائمة',close:'إغلاق',
   pill:'منية سمنود، الدقهلية — مصر',
-  hello:'// أهلاً، أنا',
+  hello:'أهلاً، أنا',
   name:'عصام محمد',
   role:'مطور ويب <em>فرونت إند وباك إند</em> تحت التدريب',
   intro:'بابني واجهات ويب من الصفر بـ HTML وCSS وJavaScript، واتدربت على الباك إند بـ PHP وLaravel وMySQL في دورة Full Stack من Createivo. الصفحة دي فيها اللي عملته وأنا بتعلم، وشغّله وجرّبه بنفسك.',
@@ -124,7 +124,7 @@ ar:{
   aboutP1:'أنا عصام، مطور ويب في بداية الطريق من منية سمنود، الدقهلية. درست <strong>Full Stack</strong> في دورة TP-102 من Createivo: الواجهة الأمامية (HTML وCSS3 وJavaScript وVue.js)، والباك إند (PHP وLaravel وMySQL).',
   aboutP2:'واتدربت عملي في قسم تصميم وتطوير الويب بشركة <strong>Createivo</strong> (فرع المنصورة) من 25 أبريل لـ 21 يوليو 2026، وشهادة الخبرة موجودة تحت.',
   aboutNote:'كل مشروع في الصفحة دي اتعمل للتعلم والتجربة، مش عمل عميل، وكل تقنية مكتوبة هي حاجة اتدربت عليها فعلًا.',
-  pathTitle:'// طريق التعلّم',
+  pathTitle:'طريق التعلّم',
   path:[['أساسيات الويب','HTML وCSS3 وتصميم متجاوب'],['JavaScript وVue.js','تفاعل، واجهات برمجية، ومكونات Vue'],['الواجهات الخلفية','PHP وLaravel وقاعدة بيانات MySQL'],['التالي: React','بناء واجهات حديثة بالمكونات']],
   certsH:'الشهادات',certsSub:'شهادتين من Createivo: دورة Full Stack كاملة، وتدريب عملي في قسم تصميم وتطوير الويب. اضغط على أي شهادة لتكبيرها وقراءتها.',zoom:'اضغط للتكبير',
   projH:'المشاريع',projSub:'ثمانية مشاريع كاملة بتجربة مباشرة جوه الصفحة، وجرّبهم من غير ما تسيبها.',hint:'اسكرول — المشاريع بتتحرك معاك',
@@ -146,7 +146,7 @@ en:{
   nav:{about:'About',certs:'Certificates',projects:'Projects',stack:'Stack',contact:'Contact'},
   langLabel:'عربي',theme:'Toggle theme',menuLabel:'Menu',close:'Close',
   pill:'Menia Samannud, Dakahlia — Egypt',
-  hello:'// hello, I am',
+  hello:'hello, I am',
   name:'Esam Mohamed',
   role:'Front-end & back-end <em>web developer</em> in training',
   intro:'I build web interfaces from scratch with HTML, CSS and JavaScript, and I trained on the back end with PHP, Laravel and MySQL in a Full Stack course at Createivo. This page holds what I have built while learning, and you can try all of it yourself.',
@@ -156,7 +156,7 @@ en:{
   aboutP1:'I am Esam, a web developer at the start of the road, from Menia Samannud in Dakahlia. I studied <strong>Full Stack</strong> in the TP-102 course at Createivo: front end (HTML, CSS3, JavaScript, Vue.js) and back end (PHP, Laravel and MySQL).',
   aboutP2:'I trained on the job in the web design and development department at <strong>Createivo</strong> (El Mansoura branch) from 25 April to 21 July 2026, and the certificate is below.',
   aboutNote:'Every project on this page was made for learning and practice, not client work, and every technology listed is one I have actually trained on.',
-  pathTitle:'// learning path',
+  pathTitle:'learning path',
   path:[['Web fundamentals','HTML, CSS3 and responsive design'],['JavaScript & Vue.js','Interaction, APIs and Vue components'],['Back end','PHP, Laravel and a MySQL database'],['Next: React','Modern component-based interfaces']],
   certsH:'Certificates',certsSub:'Two certificates from Createivo: a full Full Stack course, and hands-on training in the web design and development department. Tap any certificate to enlarge it.',zoom:'Tap to enlarge',
   projH:'Projects',projSub:'Eight complete projects with a live demo inside the page. Try them without leaving it.',hint:'Scroll — the projects move with you',
@@ -227,7 +227,7 @@ function heroHTML(t){
   <div class="hero-in">
     <div class="hero-txt">
       <span class="pill" data-rv><i class="dot"></i>${t.pill}</span>
-      <p class="eyebrow" data-rv style="transition-delay:70ms;margin:20px 0 0">${t.hello}</p>
+      <p class="eyebrow" data-rv style="transition-delay:70ms;margin:20px 0 0"><i aria-hidden="true"></i><span>${t.hello}</span></p>
       <div class="mask" data-mask><h1>${t.name}</h1></div>
       <p class="hero-role" data-rv style="transition-delay:240ms">${t.role}</p>
       <p class="hero-p" data-rv style="transition-delay:320ms">${t.intro}</p>

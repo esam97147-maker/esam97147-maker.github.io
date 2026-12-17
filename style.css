@@ -511,3 +511,13 @@ html{background:var(--ink);transition:background .45s ease}
 /* the custom cursor stays hidden until the pointer actually moves */
 .cur{opacity:0;transition:opacity .35s ease}
 .cur.is-live{opacity:1}
+
+/* hero eyebrow + learning-path label: marker drawn in CSS, so no bidi surprises */
+.eyebrow{display:inline-flex;align-items:center;gap:10px}
+.eyebrow>i{display:block;width:26px;height:1px;background:var(--m);flex:none}
+[dir=rtl] .eyebrow{letter-spacing:0;font-size:12px}
+.pathcard h3{display:flex;align-items:center;gap:10px}
+.pathcard h3::before{content:'';display:block;width:22px;height:1px;background:var(--m);flex:none}
+[dir=rtl] .pathcard h3{letter-spacing:0;font-size:12px}
+/* Arabic is cursive: negative tracking makes the joins collide */
+[dir=rtl] .hero h1{letter-spacing:normal}

@@ -124,6 +124,10 @@ ar:{
   aboutP1:'أنا عصام، مطور ويب في بداية الطريق من منية سمنود، الدقهلية. درست <strong>Full Stack</strong> في دورة TP-102 من Createivo: الواجهة الأمامية (HTML وCSS3 وJavaScript وVue.js)، والباك إند (PHP وLaravel وMySQL).',
   aboutP2:'واتدربت عملي في قسم تصميم وتطوير الويب بشركة <strong>Createivo</strong> (فرع المنصورة) من 25 أبريل لـ 21 يوليو 2026، وشهادة الخبرة موجودة تحت.',
   aboutNote:'كل مشروع في الصفحة دي اتعمل للتعلم والتجربة، مش عمل عميل، وكل تقنية مكتوبة هي حاجة اتدربت عليها فعلًا.',
+  reelK:'فيديو تعريفي',reelT:'SEMSEM — عشرين ثانية',
+  reelP:'فيلم تعريفي قصير: لقطات متخيّلة، ومونتاج وصوت متصاعد لحد ما الاسم يظهر. من غير كلام.',
+  reelPlay:'شغّل الفيديو',reelAlt:'لقطة واسعة من الفيلم التعريفي: شخص قاعد قدام لابتوب والمدينة مولّعة ورا الشباك',
+  reelNote:'اللقطات متخيّلة، مش لقطات من شغل حقيقي.',
   pathTitle:'طريق التعلّم',
   path:[['أساسيات الويب','HTML وCSS3 وتصميم متجاوب'],['JavaScript وVue.js','تفاعل، واجهات برمجية، ومكونات Vue'],['الواجهات الخلفية','PHP وLaravel وقاعدة بيانات MySQL'],['التالي: React','بناء واجهات حديثة بالمكونات']],
   certsH:'الشهادات',certsSub:'شهادتين من Createivo: دورة Full Stack كاملة، وتدريب عملي في قسم تصميم وتطوير الويب. اضغط على أي شهادة لتكبيرها وقراءتها.',zoom:'اضغط للتكبير',
@@ -156,6 +160,10 @@ en:{
   aboutP1:'I am Esam, a web developer at the start of the road, from Menia Samannud in Dakahlia. I studied <strong>Full Stack</strong> in the TP-102 course at Createivo: front end (HTML, CSS3, JavaScript, Vue.js) and back end (PHP, Laravel and MySQL).',
   aboutP2:'I trained on the job in the web design and development department at <strong>Createivo</strong> (El Mansoura branch) from 25 April to 21 July 2026, and the certificate is below.',
   aboutNote:'Every project on this page was made for learning and practice, not client work, and every technology listed is one I have actually trained on.',
+  reelK:'intro film',reelT:'SEMSEM — twenty seconds',
+  reelP:'A short intro film: imagined shots, edited with a rising score until the name lands. No narration.',
+  reelPlay:'Play the film',reelAlt:'Wide shot from the intro film: someone at a laptop with the city lit up behind the window',
+  reelNote:'The shots are imagined, not footage of real work.',
   pathTitle:'learning path',
   path:[['Web fundamentals','HTML, CSS3 and responsive design'],['JavaScript & Vue.js','Interaction, APIs and Vue components'],['Back end','PHP, Laravel and a MySQL database'],['Next: React','Modern component-based interfaces']],
   certsH:'Certificates',certsSub:'Two certificates from Createivo: a full Full Stack course, and hands-on training in the web design and development department. Tap any certificate to enlarge it.',zoom:'Tap to enlarge',
@@ -279,6 +287,19 @@ function aboutHTML(t){
       <ol class="path">${t.path.map((p,i)=>`<li class="${i===t.path.length-1?'dim':''}"><b>${p[0]}</b><span>${p[1]}</span></li>`).join('')}</ol>
     </div>
   </div>
+  <figure class="reel" data-rv>
+    <button type="button" class="reel-shot" data-reel aria-label="${esc(t.reelPlay)}">
+      <img src="semsem-intro-poster.jpg" alt="${esc(t.reelAlt)}" width="1440" height="810" loading="lazy" decoding="async">
+      <span class="reel-len" dir="ltr">00:20</span>
+      <span class="reel-play">${ICN.play}<span>${t.reelPlay}</span></span>
+    </button>
+    <figcaption class="reel-cap">
+      <span class="reel-k" dir="ltr">${t.reelK}</span>
+      <b>${t.reelT}</b>
+      <span class="reel-p">${t.reelP}</span>
+      <span class="reel-note">${t.reelNote}</span>
+    </figcaption>
+  </figure>
 </section>`;
 }
 
@@ -544,6 +565,21 @@ function bindDemo(p){
   }
 }
 
+/* ================= intro reel ================= */
+function playReel(btn){
+  const fig=btn.closest('.reel'); if(!fig) return;
+  const v=document.createElement('video');
+  v.className='reel-video';
+  v.src='semsem-intro.mp4';
+  v.poster='semsem-intro-poster.jpg';
+  v.controls=true; v.playsInline=true; v.preload='auto';
+  v.setAttribute('playsinline','');
+  v.setAttribute('aria-label',T().reelT);
+  btn.replaceWith(v);
+  const p=v.play(); if(p&&p.catch) p.catch(()=>{});
+  try{v.focus()}catch(e){}
+}
+
 /* ================= overlay ================= */
 function closeOverlay(){
   ovl.hidden=true;ovl.innerHTML='';ovl.className='ovl';document.body.style.overflow='';modal=null;
@@ -613,6 +649,8 @@ function afterRender(){
 
 /* ================= events ================= */
 document.addEventListener('click',e=>{
+  const reelBtn=e.target.closest('[data-reel]');
+  if(reelBtn){playReel(reelBtn);return}
   const certBtn=e.target.closest('[data-cert]');
   if(certBtn){openCert(+certBtn.dataset.cert);return}
   const demoBtn=e.target.closest('[data-demo]');

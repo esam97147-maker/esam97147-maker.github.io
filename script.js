@@ -16,7 +16,7 @@
 'use strict';
 const GH='https://github.com/esam97147-maker';
 const MAIL='esam97147@gmail.com';
-const FEATURED=['sanaa','shop','dash','tasks','book','blog','chat','app'];
+const FEATURED=['showroom','sanaa','shop','dash','tasks','book','blog','chat','app'];
 const TECH=['HTML','CSS3','JavaScript','Vue.js','PHP','Laravel','MySQL','Git'];
 const app=document.getElementById('app');
 const ovl=document.getElementById('ovl');
@@ -36,6 +36,10 @@ const ICN={
   copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H5.5A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/></svg>'
 };
 const projects=[
+{id:'showroom',page:'showroom.html',g:'linear-gradient(135deg,#7c5cff,#00e0b8)',ic:'bolt',cv:'esam97147.github.io/showroom',img:'20-cover-showroom.jpg',alt:{ar:'معرض العربيات التفاعلي: عربية حمراء على أرضية المعرض',en:'The interactive car showroom: a red car on the showroom floor'},
+ name:{ar:'معرض عربيات تفاعلي',en:'Interactive car showroom'},
+ desc:{ar:'عربية مرسومة بالكامل على Canvas: سبع ألوان بتمشي على الهيكل والزجاج واللمعة مع بعض، تلفّها بإيدك بالسحب، وأربع زوايا بضغطة. صفحة كاملة على الموقع.',en:'A car drawn entirely on Canvas: seven colours that carry across the body, glass and highlights together, spin it by dragging, and four angles in one tap. A full page on this site.'},
+ tech:['JavaScript','Canvas API','3D projection']},
 {id:'sanaa',url:'https://esam97147-maker.github.io/sanaa-al-amal-app/',g:'linear-gradient(135deg,#0D5A35,#8CC63F)',ic:'spark',cv:'github.io/sanaa-al-amal-app',img:'10-cover-sanaa.jpg',alt:{ar:'صفحة المركز التعريفية في نظام صناع الأمل — نظام الإدارة',en:'Center landing page of the Sanaa Al-Amal admin system'},
  name:{ar:'صناع الأمل — نظام الإدارة',en:'Sanaa Al-Amal — admin system'},
  desc:{ar:'نظام إدارة كامل لمركز صناع الأمل للطب النفسي وعلاج الإدمان: صفحة تعريفية للمركز بصور المكان والمواعيد ووسائل التواصل، ودخول للفريق إلى لوحة فيها مواعيد اليوم وحالة كل موعد، وعدد الجلسات والمرضى النشطين ونسبة الحضور، وقائمة محتاجين متابعة، مع ملف لكل مريض، وحجز المواعيد، وتسجيل الجلسات والحضور، وتقارير. عربي بالكامل من اليمين للشمال، بيشتغل من غير إنترنت، وبيتثبت على شاشة الموبايل.',en:'A complete admin system for the Sanaa Al-Amal mental-health and addiction center: a public center page with photos of the place, opening hours and contact details, plus a staff login to a dashboard that lists the appointments of the day with the status of each, session and active-patient counts and attendance rate, a follow-up list, a file for every patient, appointment booking, session and attendance logging, and reports. Fully Arabic right-to-left, works offline, and installs to the home screen.'},
@@ -131,7 +135,7 @@ ar:{
   pathTitle:'طريق التعلّم',
   path:[['أساسيات الويب','HTML وCSS3 وتصميم متجاوب'],['JavaScript وVue.js','تفاعل، واجهات برمجية، ومكونات Vue'],['الواجهات الخلفية','PHP وLaravel وقاعدة بيانات MySQL'],['التالي: React','بناء واجهات حديثة بالمكونات']],
   certsH:'الشهادات',certsSub:'شهادتين من Createivo: دورة Full Stack كاملة، وتدريب عملي في قسم تصميم وتطوير الويب. اضغط على أي شهادة لتكبيرها وقراءتها.',zoom:'اضغط للتكبير',
-  projH:'المشاريع',projSub:'ثمانية مشاريع كاملة بتجربة مباشرة جوه الصفحة، وجرّبهم من غير ما تسيبها.',hint:'اسكرول — المشاريع بتتحرك معاك',
+  projH:'المشاريع',projSub:'تسعة مشاريع كاملة بتجربة مباشرة، وجرّبهم من غير ما تسيبها.',hint:'اسكرول — المشاريع بتتحرك معاك',
   moreH:'مشاريع أخرى',moreSub:'مشاريع تدريبية أصغر على أساسيات الويب.',
   badge:'مشروع تدريبي',demoBtn:'جرّبها مباشرة',visitBtn:'زيارة المشروع',
   stackH:'التقنيات والتطبيق العملي',stackSub:'التقنيات اللي اتدربت عليها في دورة Full Stack (TP-102) من Createivo، مع تطبيق تجريبي وأمثلة كود. كلها أمثلة تدريبية، وليست أعمال عملاء.',
@@ -167,7 +171,7 @@ en:{
   pathTitle:'learning path',
   path:[['Web fundamentals','HTML, CSS3 and responsive design'],['JavaScript & Vue.js','Interaction, APIs and Vue components'],['Back end','PHP, Laravel and a MySQL database'],['Next: React','Modern component-based interfaces']],
   certsH:'Certificates',certsSub:'Two certificates from Createivo: a full Full Stack course, and hands-on training in the web design and development department. Tap any certificate to enlarge it.',zoom:'Tap to enlarge',
-  projH:'Projects',projSub:'Eight complete projects with a live demo inside the page. Try them without leaving it.',hint:'Scroll — the projects move with you',
+  projH:'Projects',projSub:'Nine complete projects with a live demo. Try them without leaving.',hint:'Scroll — the projects move with you',
   moreH:'More projects',moreSub:'Smaller practice projects on web fundamentals.',
   badge:'Practice project',demoBtn:'Try it live',visitBtn:'Visit project',
   stackH:'Stack & hands-on',stackSub:'The technologies I trained on in the Createivo Full Stack course (TP-102), with a small demo and code samples. All of it is practice work, not client work.',
@@ -207,7 +211,7 @@ const st={todo:null,weather:{city:0,data:null,state:'idle'},quiz:{step:0,picked:
 const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 const dirOf=()=>lang==='ar'?'rtl':'ltr';
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const hasDemo=p=>!!(p.demo||p.frame);
+const hasDemo=p=>!!(p.demo||p.frame||p.page);
 const T=()=>copy[lang];
 const NAV=[['about','about'],['certs','certs'],['projects','projects'],['stack','stack'],['contact','contact']];
 const MENU=[['about','about'],['certs','certs'],['projects','projects'],['stack','stack'],['skills','skillsH'],['contact','contact']];
@@ -335,7 +339,8 @@ function cardHTML(p,i,t,small){
       <p>${p.desc[lang]}</p>
       <div class="tags">${p.tech.map(x=>`<span class="tag" dir="ltr">${x}</span>`).join('')}</div>
       <div class="gacts">
-        ${hasDemo(p)?`<button type="button" class="btn sm pri" data-demo="${p.id}">${ICN.play}<span>${t.demoBtn}</span></button>`:''}
+        ${p.page?`<a class="btn sm pri" href="${p.page}">${ICN.play}<span>${t.demoBtn}</span></a>`:''}
+        ${hasDemo(p)&&!p.page?`<button type="button" class="btn sm pri" data-demo="${p.id}">${ICN.play}<span>${t.demoBtn}</span></button>`:''}
         ${p.url?`<a class="btn sm gho" href="${p.url}" target="_blank" rel="noopener">${ICN.ext}<span>${t.visitBtn}</span></a>`:''}
       </div>
     </div>

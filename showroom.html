@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>معرض عربيات تفاعلي — عصام محمد | Esam Mohamed</title>
+<meta name="description" content="معرض عربيات تفاعلي: عربية مرسومة بالكامل على Canvas بـ JavaScript، تغيّر لونها وتلفّها بإيدك وتشوفها من أربع زوايا. مشروع تدريبي ضمن بورتفوليو عصام محمد. An interactive car showroom drawn with Canvas and JavaScript.">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Esam Mohamed">
+<link rel="canonical" href="https://esam97147-maker.github.io/showroom.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://esam97147-maker.github.io/showroom.html">
+<meta property="og:title" content="معرض عربيات تفاعلي — عصام محمد | Esam Mohamed">
+<meta property="og:description" content="عربية واحدة في نص الشاشة: غيّر لونها، لفّها بإيدك، وشوفها من أي زاوية. Canvas وJavaScript بلا مكتبات. An interactive car showroom built with Canvas and JavaScript.">
+<meta property="og:image" content="https://esam97147-maker.github.io/20-cover-showroom.jpg">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="Esam Mohamed Portfolio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="معرض عربيات تفاعلي — عصام محمد">
+<meta name="twitter:description" content="عربية تفاعلية على Canvas: لون، تدوير بالسحب، وأربع زوايا. Interactive car showroom on Canvas.">
+<meta name="twitter:image" content="https://esam97147-maker.github.io/20-cover-showroom.jpg">
+<meta name="theme-color" content="#06060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2300e0b8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='25' font-weight='bold' text-anchor='middle' fill='%2306060a'%3EEM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="showroom.css?v=1">
+<script>
+/* paint the stored theme and language before first paint so the page never flashes */
+(function(){try{
+  var t=localStorage.getItem('em_theme')||'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  var l=localStorage.getItem('em_lang')||'ar';
+  document.documentElement.lang=l;
+  document.documentElement.dir=l==='en'?'ltr':'rtl';
+}catch(e){}})();
+</script>
+</head>
+<body class="sr">
+<div class="noise" aria-hidden="true"></div>
+<div class="aura" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+
+<nav class="nav sr-nav" aria-label="التنقل">
+  <a class="nav-brand" href="./"><b>EM</b><span>عصام محمد</span></a>
+  <div class="nav-links">
+    <a href="./#about" data-i18n="navAbout">نبذة</a>
+    <a href="./#certs" data-i18n="navCerts">الشهادات</a>
+    <a href="./#projects" data-i18n="navProjects">المشاريع</a>
+    <a href="./#stack" data-i18n="navStack">التقنيات</a>
+    <a href="./#contact" data-i18n="navContact">تواصل</a>
+  </div>
+  <div class="nav-tools">
+    <button class="ib t" type="button" id="sr-lang">English</button>
+    <button class="ib" type="button" id="sr-theme" aria-label="تبديل الوضع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main class="sr-main">
+  <header class="sr-head">
+    <p class="eyebrow"><i aria-hidden="true"></i><span data-i18n="eyebrow">مشروع تدريبي · Canvas</span></p>
+    <h1 data-i18n="h1">معرض عربيات تفاعلي</h1>
+    <p class="sr-lead" data-i18n="lead">عربية واحدة في نص الشاشة. غيّر لونها، لفّها بإيدك، وشوفها من أي زاوية كأنك واقف في معرض.</p>
+  </header>
+
+  <section class="sr-card" aria-label="المعرض">
+    <div class="showroom">
+      <div class="showroom-stage" id="sr-stage">
+        <canvas id="sr-canvas" class="showroom-canvas" tabindex="0" role="application"
+          aria-label="عارض العربية ثلاثي الأبعاد. اسحب بالماوس أو بإصبعك لتدوير العربية، أو استخدم الأسهم."></canvas>
+        <div class="showroom-plate" aria-hidden="true">
+          <span class="showroom-model">R-01</span>
+          <span class="showroom-colour" id="sr-colour">أحمر</span>
+        </div>
+        <p class="showroom-hint" data-i18n="hint">اسحب لتدوير العربية</p>
+      </div>
+
+      <div class="showroom-controls">
+        <div class="showroom-row" id="sr-swatches" role="group" aria-label="اللون">
+          <span class="sr-label" data-i18n="colours">اللون</span>
+        </div>
+        <div class="showroom-row" id="sr-views" role="group" aria-label="الزاوية">
+          <span class="sr-label" data-i18n="views">الزاوية</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sr-sec">
+    <div class="sec-head"><span class="sec-num">01</span><h2 data-i18n="worksT">إيه اللي بيشتغل</h2><span class="line"></span></div>
+    <ul class="sr-list">
+      <li data-i18n="w1">تسحب بإيدك يمين وشمال، والعربية تلف معاك في نفس اللحظة.</li>
+      <li data-i18n="w2">سبع ألوان. اللون بيمشي على الهيكل والزجاج واللمعة مع بعض.</li>
+      <li data-i18n="w3">أربع زوايا بضغطة: أمامي، جانبي، خلفي، ومن فوق.</li>
+      <li data-i18n="w4">على الموبايل نفس الحكاية: السحب الأفقي بيلف العربية، والرأسي بيسكرول الصفحة.</li>
+    </ul>
+  </section>
+
+  <section class="sr-sec">
+    <div class="sec-head"><span class="sec-num">02</span><h2 data-i18n="howT">إزاي اتعمل</h2><span class="line"></span></div>
+    <p class="sr-p" data-i18n="howP">الهيكل والزجاج والعجلات كلهم متولّدين بالكود. مقاطع العربية بتتغيّر على طولها، واللمعة والانعكاس بيتحسبوا لكل وجه لوحده حسب اتجاهه للنور. مفيش موديل ثلاثي الأبعاد جاهز ولا مكتبة رسم، بس Canvas وJavaScript.</p>
+  </section>
+
+  <footer class="sr-foot">
+    <p data-i18n="note">مشروع تدريبي ضمن بورتفوليو التعلّم، مش عمل عميل. مفيش حاجة بتتحفظ.</p>
+    <a class="btn sm gho" href="./#projects"><span data-i18n="back">كل المشاريع</span></a>
+  </footer>
+</main>
+
+<script src="showroom.js?v=1"></script>
+</body>
+</html>
